@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setlist Stamp - 歌枠のセトリ作成ツール</title>
+<meta name="description" content="YouTubeの歌枠アーカイブを見ながら、セトリのタイムスタンプを記録。コメント欄にそのまま貼れる形でコピーできるChrome拡張機能です。">
+<link rel="icon" href="images/icon.png">
+<style>
+:root{--bg:#0f0f0f;--surface:#181818;--line:#262626;--text:#f1f1f1;--text2:#a8a8a8;--accent:#3ea6ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+header .wrap{height:64px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text)}
+.brand img{width:26px;height:26px}
+header nav a{color:var(--text2);font-size:14px}
+.hero{padding:56px 0 64px}
+.hero h1{font-size:40px;line-height:1.4;margin:0 0 12px;letter-spacing:.01em}
+.hero p{color:var(--text2);font-size:17px;margin:0 0 28px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:4px;font-size:15px;font-weight:600}
+.btn.main{background:var(--text);color:var(--bg)}
+.btn.off{background:#232323;color:var(--text2)}
+.btn.line{border:1px solid #3a3a3a;color:var(--text)}
+.btn:hover{text-decoration:none}
+.video{margin-top:40px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9}
+.video video{display:block;width:100%;height:100%}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:22px;margin:0 0 24px}
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.points h3{font-size:16px;margin:0 0 6px}
+.points p{margin:0;color:var(--text2);font-size:14.5px}
+.out{display:grid;grid-template-columns:1fr 1.3fr;gap:32px;align-items:start}
+.out p{margin:0 0 12px;color:var(--text2);font-size:14.5px}
+.tpl{font-family:"Cascadia Mono",Consolas,"BIZ UDGothic",monospace;font-size:13.5px;background:var(--surface);border-radius:4px;padding:10px 12px;color:var(--text);margin:0 0 12px;overflow-x:auto;white-space:nowrap}
+.sample{margin:0;font-family:"Cascadia Mono",Consolas,"BIZ UDGothic",monospace;font-size:14.5px;line-height:1.9;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 22px;white-space:pre;overflow-x:auto}
+.sample b{font-weight:400;color:var(--accent)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;max-width:640px}
+ol.steps li{counter-increment:s;display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+ol.steps li:last-child{border-bottom:none}
+ol.steps li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:14px;background:var(--surface);color:var(--text2);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+ul.notes{margin:0;padding-left:1.2em;color:var(--text2);font-size:14.5px;max-width:720px}
+ul.notes li{margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--text2);font-size:13px}
+footer .links a{color:var(--text2);margin-right:20px}
+footer p{margin:10px 0 0}
+@media (max-width:760px){.hero{padding:32px 0 48px}.hero h1{font-size:28px}.points,.out{grid-template-columns:1fr;gap:20px}.sample{font-size:13px;padding:14px 16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="./"><img src="images/icon.png" alt="">Setlist Stamp</a><nav><a href="https://github.com/tamu-labo/setlist-stamp">GitHub</a></nav></div></header>
+<main>
+<div class="hero"><div class="wrap">
+<h1>歌枠のセトリを、見ながら記録</h1>
+<p>YouTubeの歌枠アーカイブで、曲が始まったらボタンを押すだけ。<br>コメント欄にそのまま貼れる形でコピーできるChrome拡張機能です。</p>
+<div class="actions"><span class="btn off">Chromeウェブストア（公開準備中）</span><a class="btn line" href="https://github.com/tamu-labo/setlist-stamp">ソースコード</a></div>
+<div class="video"><video src="media/promo.mp4" poster="images/poster.jpg" autoplay muted loop playsinline preload="metadata"></video></div>
+</div></div>
+<section><div class="wrap">
+<h2>できること</h2>
+<div class="points">
+<div><h3>押し遅れても大丈夫</h3><p>ボタンを押した2秒前の位置を記録します。秒数は設定で変えられ、記録後も ±1秒で調整できます。</p></div>
+<div><h3>曲名・アーティスト・補足を分けて</h3><p>Piano Ver. や一緒に歌った人は補足に。MCや雑談は「曲以外」の行として、番号を振らずに残せます。</p></div>
+<div><h3>動画の横で完結</h3><p>パネルは動画の右側に出ます。再生バーのボタンで開閉でき、別ウィンドウにも出せます。</p></div>
+</div>
+</div></section>
+<section><div class="wrap">
+<h2>書き出しの例</h2>
+<div class="out">
+<div>
+<p>各行の形はテンプレートで決めます。初期値はこの形です。</p>
+<div class="tpl">{no}. {time} {title}[ / {artist}][ ({note})]</div>
+<p>時間の表記（3:05 / 03:05 / 0:03:05 など）や、空行を入れる場所も設定で変えられます。</p>
+</div>
+<pre class="sample"><b>0:42</b> オープニング
+1. <b>3:05</b> 曲名A / アーティストA
+2. <b>9:18</b> 曲名B / アーティストB (Piano Ver.)
+3. <b>15:40</b> 曲名C / アーティストA
+
+<b>22:10</b> 雑談
+4. <b>27:45</b> 曲名D / アーティストC (with ゲストA)
+5. <b>35:02</b> 曲名E / アーティストD</pre>
+</div>
+</div></section>
+<section><div class="wrap">
+<h2>使い方</h2>
+<ol class="steps">
+<li>歌枠のアーカイブを開き、再生バーのボタン（またはツールバーのアイコン）でパネルを開く</li>
+<li>曲が始まったら「セトリに追加」を押す</li>
+<li>曲名、アーティスト、補足を入力する（Enter で次の欄へ）</li>
+<li>「コピー」を押して、コメント欄に貼る</li>
+</ol>
+</div></section>
+<section><div class="wrap">
+<h2>注意</h2>
+<ul class="notes">
+<li>配信アーカイブと通常の動画向けです。ライブ配信中の記録は動作を保証していません。</li>
+<li>セトリと設定はブラウザの中にだけ保存し、外部には送信しません。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</li>
+<li>不具合の報告は <a href="https://github.com/tamu-labo/setlist-stamp/issues">GitHub の Issues</a> で受け付けています。個人で作っているため、対応や返信はお約束できません。</li>
+</ul>
+</div></section>
+</main>
+<footer><div class="wrap"><div class="links"><a href="privacy.html">プライバシーポリシー</a><a href="https://github.com/tamu-labo/setlist-stamp">GitHub</a></div><p>本拡張機能は YouTube および Google とは関係ありません。YouTube は Google LLC の商標です。</p></div></footer>
+</body>
+</html>

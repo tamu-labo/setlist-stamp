@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Setlist Stamp 設定</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<header class="bar"><div class="bar-in">Setlist Stamp<span class="sep">/</span><span class="crumb">設定</span></div></header>
+
+<div class="wrap">
+  <div class="col col-left">
+
+    <section class="sec">
+      <h2>記録</h2>
+      <div class="box">
+        <div class="srow">
+          <div class="txt"><div class="item">追加時に戻す秒数</div><p class="note">押すまでの遅れを見越して少し前を記録</p></div>
+          <div class="stepper big">
+            <button id="rwMinus" aria-label="1秒減らす"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <span class="val"><span id="rw" class="mono">2</span> 秒</span>
+            <button id="rwPlus" aria-label="1秒増やす"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>入力欄<span class="h-desc">使わない欄はパネルに出しません</span></h2>
+      <div class="box">
+        <div class="srow"><div class="txt"><div class="item">曲名</div><p class="note">オフにすると時間だけを記録</p></div><button class="switch" role="switch" data-field="title" aria-label="曲名"></button></div>
+        <div class="srow"><div class="txt"><div class="item">アーティスト</div></div><button class="switch" role="switch" data-field="artist" aria-label="アーティスト"></button></div>
+        <div class="srow"><div class="txt"><div class="item">補足（その他の情報）</div><p class="note">Piano Ver. や一緒に歌った人など</p></div><button class="switch" role="switch" data-field="note" aria-label="補足"></button></div>
+        <div class="srow"><div class="txt"><div class="item">曲以外の行</div><p class="note">オープニングや告知などの区切り</p></div><button class="switch" role="switch" data-field="other" aria-label="曲以外の行"></button></div>
+      </div>
+      <p class="note">オフにした欄は書き出しにも出ません。入力済みの内容は残るので、オンに戻せば元どおりです</p>
+    </section>
+
+    <section class="sec">
+      <h2>起動</h2>
+      <div class="box">
+        <div class="srow"><div class="txt"><div class="item">再生バーに起動ボタンを出す</div><p class="note">設定（歯車）の左に出ます。オフにしてもツールバーのアイコンから開けます</p></div><button class="switch" role="switch" id="playerBtn" aria-label="再生バーに起動ボタンを出す"></button></div>
+      </div>
+    </section>
+
+
+  </div>
+
+  <div class="col col-fmt">
+    <section class="sec">
+      <div class="sec-head">
+        <h2>書き出しの書式<span class="h-desc">変更した項目には「初期値に戻す」が出ます</span></h2>
+        <button id="reset" class="ghost">すべて初期値に戻す</button>
+      </div>
+
+      <div class="box rows">
+        <div class="frow">
+          <div class="lcell"><label for="tf">時間の書式</label><button class="reset" data-reset="timeFormat" hidden>初期値に戻す</button></div>
+          <div class="fcol">
+            <div class="tf-line"><input id="tf" class="mono big tf" spellcheck="false"><span id="tfEx" class="mono tf-ex"></span></div>
+            <div class="chips">
+              <button class="chip plain mono" data-tf="[h:]m:ss">[h:]m:ss</button>
+              <button class="chip plain mono" data-tf="[h:]mm:ss">[h:]mm:ss</button>
+              <button class="chip plain mono" data-tf="h:mm:ss">h:mm:ss</button>
+              <button class="chip plain mono" data-tf="hh:mm:ss">hh:mm:ss</button>
+            </div>
+            <p class="note"><span class="mono">h</span> 時・<span class="mono">m</span> 分・<span class="mono">s</span> 秒。2つ重ねると2桁、<span class="mono">[ ]</span> で囲むと0のとき省略。パネルの表示にも使います</p>
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="lcell"><label for="header">先頭の行</label><button class="reset" data-reset="header" hidden>初期値に戻す</button></div>
+          <textarea id="header" class="mono" placeholder="なし（空欄なら出力しません）"></textarea>
+        </div>
+
+        <div class="frow em">
+          <div class="lcell"><label for="line">各曲の行</label><button class="reset" data-reset="line" hidden>初期値に戻す</button></div>
+          <div class="fcol">
+            <input id="line" class="mono big" spellcheck="false">
+            <div class="chips">
+              <button class="chip" data-ins="{no}"><span class="mono">{no}</span> 番号</button>
+              <button class="chip" data-ins="{time}"><span class="mono">{time}</span> 時間</button>
+              <button class="chip" data-ins="{title}"><span class="mono">{title}</span> 曲名</button>
+              <button class="chip" data-ins="{artist}"><span class="mono">{artist}</span> アーティスト</button>
+              <button class="chip" data-ins="{note}"><span class="mono">{note}</span> 補足</button>
+              <button class="chip plain" data-ins="[]"><span class="mono">[ ]</span> 空なら省略</button>
+            </div>
+            <p class="note">ボタンを押すとカーソル位置に入ります。<span class="mono">[ ]</span> の中は、項目が空ならまるごと消えます</p>
+            <div class="inline">
+              <span class="sub">番号</span>
+              <div class="seg" role="group" aria-label="番号の形式">
+                <button id="pad1" class="mono">1, 2, 3</button>
+                <button id="pad2" class="mono">01, 02, 03</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="lcell"><label for="other">曲以外の行</label><button class="reset" data-reset="other" hidden>初期値に戻す</button></div>
+          <div class="fcol">
+            <input id="other" class="mono big" spellcheck="false">
+            <p class="note">番号と曲数には数えません。<span class="mono">{title}</span> にその内容が入ります</p>
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="lcell"><label for="footer">末尾の行</label><button class="reset" data-reset="footer" hidden>初期値に戻す</button></div>
+          <textarea id="footer" class="mono" placeholder="なし（空欄なら出力しません）"></textarea>
+        </div>
+
+        <div class="frow">
+          <div class="lcell"><span class="lbl">空行</span><button class="reset" data-reset="blank" hidden>初期値に戻す</button></div>
+          <div class="fcol">
+            <div class="checks">
+              <label class="check"><input type="checkbox" data-blank="afterHeader">先頭の行のあと</label>
+              <label class="check"><input type="checkbox" data-blank="beforeOther">曲以外の行の前</label>
+              <label class="check"><input type="checkbox" data-blank="beforeFooter">末尾の行の前</label>
+            </div>
+            <p class="note">自動で入る空行です。パネルの各行でも「前に空行」を付けられます。リストの一番上には入りません</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+    <section class="sec col-data">
+    <h2>データ<span class="h-desc">このブラウザの中だけに保存</span></h2>
+    <div class="box">
+      <div class="srow">
+        <div class="txt"><div class="item">保存する件数</div><p class="note">超えたら、編集日が古いものから自動で消す</p></div>
+        <div class="seg" role="group" aria-label="保存する件数">
+          <button data-keep="5">5</button><button data-keep="10">10</button><button data-keep="20">20</button><button data-keep="0">無制限</button>
+        </div>
+      </div>
+      <div class="data-head">
+        <span class="item">保存したセトリ <span id="dataCount" class="sub"></span></span>
+        <button id="clearAll" class="danger">すべて削除</button>
+      </div>
+      <div id="dataList"></div>
+    </div>
+    <p class="note">タイトルを押すと、その動画を開きます。開いている動画のセトリは自動では消しません</p>
+  </section>
+
+  <aside class="col col-prev">
+    <section class="sec">
+      <h2>プレビュー</h2>
+      <pre id="preview" class="mono"></pre>
+      <div class="vars">
+        <div class="label">先頭・末尾の行で使える項目</div>
+        <dl>
+          <dt class="mono">{video}</dt><dd>動画タイトル</dd>
+          <dt class="mono">{date}</dt><dd>配信日</dd>
+          <dt class="mono">{count}</dt><dd>曲数</dd>
+        </dl>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<script src="common.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

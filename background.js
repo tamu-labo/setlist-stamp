@@ -1,0 +1,70 @@
+chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});
+
+chrome.action.onClicked.addListener((tab) => {
+  if (!tab.id || !tab.url || !/^https:\/\/www\.youtube\.com\//.test(tab.url)) return;
+  chrome.tabs.sendMessage(tab.id, { type: 'toggle' }).catch(() => {});
+});
+
+const getPops = async () => (await chrome.storage.session.get('pops')).pops || {};
+const setPops = (pops) => chrome.storage.session.set({ pops });
+
+const notify = (tabId, value) => {
+  chrome.tabs.sendMessage(tabId, { type: 'popped', value }).catch(() => {});
+};
+
+const popout = async (tabId) => {
+  const pops = await getPops();
+  if (pops[tabId]) {
+    try {
+      await chrome.windows.update(pops[tabId], { focused: true });
+      return;
+    } catch {}
+  }
+  const win = await chrome.windows.create({
+    url: `panel.html?tab=${tabId}`,
+    type: 'popup',
+    width: 420,
+    height: 780
+  });
+  pops[tabId] = win.id;
+  await setPops(pops);
+  notify(tabId, true);
+};
+
+const popin = async (tabId) => {
+  const pops = await getPops();
+  if (!pops[tabId]) {
+    notify(tabId, false);
+    return;
+  }
+  try { await chrome.windows.remove(pops[tabId]); } catch {}
+};
+
+chrome.windows.onRemoved.addListener(async (windowId) => {
+  const pops = await getPops();
+  const entry = Object.entries(pops).find(([, w]) => w === windowId);
+  if (!entry) return;
+  delete pops[entry[0]];
+  await setPops(pops);
+  notify(Number(entry[0]), false);
+});
+
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const pops = await getPops();
+  if (!pops[tabId]) return;
+  const w = pops[tabId];
+  delete pops[tabId];
+  await setPops(pops);
+  try { await chrome.windows.remove(w); } catch {}
+});
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  const tabId = sender.tab?.id;
+  if (msg.type === 'openOptions') chrome.runtime.openOptionsPage();
+  if (msg.type === 'popout' && tabId != null) popout(tabId);
+  if (msg.type === 'popin' && tabId != null) popin(tabId);
+  if (msg.type === 'isPopped' && tabId != null) {
+    getPops().then((pops) => reply(!!pops[tabId]));
+    return true;
+  }
+});
