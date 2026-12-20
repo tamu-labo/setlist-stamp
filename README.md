@@ -2,6 +2,7 @@
 
 YouTubeの歌枠を見ながら、セトリのタイムスタンプを記録するChrome拡張機能（Manifest V3）。
 
+- Chromeウェブストア: https://chromewebstore.google.com/detail/setlist-stamp/oaopgcloffbcaeeaikibdkgcccdbifac
 - 紹介ページ: https://tamu-labo.github.io/setlist-stamp/
 - 不具合の報告・要望: [Issues](https://github.com/tamu-labo/setlist-stamp/issues)
 
@@ -107,6 +108,12 @@ YouTubeの歌枠を見ながら、セトリのタイムスタンプを記録す�
 
 ## インストール（Chrome / Edge）
 
+### Chromeウェブストアから
+
+[Chromeウェブストアのページ](https://chromewebstore.google.com/detail/setlist-stamp/oaopgcloffbcaeeaikibdkgcccdbifac)で「Chromeに追加」を押す。Edgeでは、ページに出る案内に従って「他のストアからの拡張機能を許可」をオンにすると追加できる。
+
+### zipから（ストアに出る前の版を試すとき）
+
 1. [Releases](https://github.com/tamu-labo/setlist-stamp/releases) から `setlist-stamp-x.x.x.zip` をダウンロードし、PCの任意の場所に展開する（このリポジトリをそのまま置いてもよい）
 2. Chromeなら `chrome://extensions`、Edgeなら `edge://extensions` を開く
 3. 「デベロッパーモード」をオンにする
@@ -114,7 +121,7 @@ YouTubeの歌枠を見ながら、セトリのタイムスタンプを記録す�
 5. 開いているYouTubeのタブを再読み込みする
 6. 必要ならツールバーのパズルアイコンから Setlist Stamp をピン留めする（再生バーの起動ボタンと同じ働き）
 
-更新したときは、拡張機能の一覧で更新ボタンを押し、YouTubeのタブを再読み込みする。
+zipから入れた版を更新したときは、拡張機能の一覧で更新ボタンを押し、YouTubeのタブを再読み込みする。
 
 ## 表示の仕組み
 
