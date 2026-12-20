@@ -51,8 +51,16 @@ const fill = () => {
   $('rw').textContent = String(s.rewind);
   $('pad1').setAttribute('aria-pressed', String(!s.pad));
   $('pad2').setAttribute('aria-pressed', String(s.pad));
-  document.querySelectorAll('[data-field]').forEach((b) => b.setAttribute('aria-checked', String(!!s.fields[b.dataset.field])));
+  const f = s.fields;
+  document.querySelectorAll('[data-field]').forEach((b) => {
+    const k = b.dataset.field;
+    b.setAttribute('aria-checked', String(!!f[k]));
+    b.disabled = !!b.closest('.child') && !f.song;
+  });
+  document.querySelectorAll('.srow.child').forEach((r) => r.classList.toggle('off', !f.song));
   $('playerBtn').setAttribute('aria-checked', String(!!s.playerButton));
+  $('openPage').setAttribute('aria-pressed', String(s.openIn === 'page'));
+  $('openSide').setAttribute('aria-pressed', String(s.openIn === 'side'));
   document.querySelectorAll('[data-blank]').forEach((c) => { c.checked = !!s.blank[c.dataset.blank]; });
   document.querySelectorAll('[data-keep]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.keep) === s.keep)));
   document.querySelectorAll('[data-reset]').forEach((b) => { b.hidden = !isChanged(b.dataset.reset); });
@@ -107,13 +115,27 @@ $('rwPlus').addEventListener('click', () => setRewind(1));
 $('pad1').addEventListener('click', () => { s.pad = false; fill(); save(true); });
 $('pad2').addEventListener('click', () => { s.pad = true; fill(); save(true); });
 
+let fieldsMsgTimer = null;
 document.querySelectorAll('[data-field]').forEach((b) => {
   b.addEventListener('click', () => {
-    s.fields = { ...s.fields, [b.dataset.field]: !s.fields[b.dataset.field] };
+    const k = b.dataset.field;
+    const f = s.fields;
+    if ((k === 'song' && f.song && !f.other) || (k === 'other' && f.other && !f.song)) {
+      $('fieldsMsg').hidden = false;
+      clearTimeout(fieldsMsgTimer);
+      fieldsMsgTimer = setTimeout(() => { $('fieldsMsg').hidden = true; }, 4000);
+      return;
+    }
+    $('fieldsMsg').hidden = true;
+    s.fields = { ...f, [k]: !f[k] };
     fill();
     save(true);
+    renderData();
   });
 });
+
+$('openPage').addEventListener('click', () => { s.openIn = 'page'; fill(); save(true); });
+$('openSide').addEventListener('click', () => { s.openIn = 'side'; fill(); save(true); });
 
 $('playerBtn').addEventListener('click', () => {
   s.playerButton = !s.playerButton;
@@ -191,7 +213,6 @@ const renderData = async () => {
     a.target = '_blank';
     a.rel = 'noopener';
     a.title = it.title || it.id;
-    const songs = it.rows.filter((r) => r.kind !== 'other').length;
     const del = el('button', 'ib');
     del.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg>';
     del.setAttribute('aria-label', '削除');
@@ -200,7 +221,7 @@ const renderData = async () => {
       if (!confirm(`「${it.title || it.id}」のセトリを削除しますか？`)) return;
       chrome.storage.local.remove(it.key);
     });
-    row.append(a, el('span', 'd mono', it.date || ''), el('span', 'n', `${songs} 曲`), del);
+    row.append(a, el('span', 'd mono', it.date || ''), el('span', 'n', countLabel(s, it.rows)), del);
     list.append(row);
   });
 };

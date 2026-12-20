@@ -32,6 +32,7 @@ const hiddenFor = new Set();
 const saved = new Map();
 let mounting = false;
 let showBtn = DEFAULT_SETTINGS.playerButton;
+let openIn = DEFAULT_SETTINGS.openIn;
 let btn = null;
 
 const state = () => {
@@ -89,6 +90,7 @@ const hasSaved = async (id) => {
 };
 
 const wanted = async (id) => {
+  if (openIn === 'side') return false;
   if (popped || shownFor === id) return true;
   if (hiddenFor.has(id)) return false;
   return hasSaved(id);
@@ -172,7 +174,10 @@ const createButton = (ref) => {
   b.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (document.fullscreenElement) {
+    if (openIn === 'side') {
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      chrome.runtime.sendMessage({ type: 'openSide' });
+    } else if (document.fullscreenElement) {
       document.exitFullscreen?.();
       show();
     } else {
@@ -197,10 +202,15 @@ const ensureButton = () => {
   btn.querySelector('[data-mid]')?.setAttribute('fill', host?.isConnected ? '#3ea6ff' : '#fff');
 };
 
+const applySettings = (s) => {
+  showBtn = s.playerButton;
+  openIn = s.openIn;
+  ensureButton();
+};
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync' && changes.settings) {
-    showBtn = normalizeSettings(changes.settings.newValue).playerButton;
-    ensureButton();
+    applySettings(normalizeSettings(changes.settings.newValue));
     return;
   }
   if (area !== 'local') return;
@@ -233,15 +243,31 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   }
 });
 
+const alive = () => !!chrome.runtime?.id;
+let timer = null;
+
+const shutdown = () => {
+  clearInterval(timer);
+  document.removeEventListener('yt-navigate-finish', tick);
+  try { panelApi?.destroy(); } catch {}
+  btn?.remove();
+  host?.remove();
+};
+
 const tick = async () => {
-  await ensureMount();
-  ensureButton();
+  if (!alive()) return shutdown();
+  try {
+    await ensureMount();
+    ensureButton();
+  } catch (e) {
+    if (alive()) throw e;
+    shutdown();
+  }
 };
 
 loadSettings().then((s) => {
-  showBtn = s.playerButton;
-  ensureButton();
+  applySettings(s);
+  document.addEventListener('yt-navigate-finish', tick);
+  timer = setInterval(tick, 1000);
+  tick();
 });
-document.addEventListener('yt-navigate-finish', tick);
-setInterval(tick, 1000);
-tick();

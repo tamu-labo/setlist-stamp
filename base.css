@@ -7,6 +7,9 @@
   --ghost-hover: #272727; --seg-on: #3a3a3a;
   --chip: #172231; --chip-line: #263850; --chip-text: #8fc9ff;
   --ease: cubic-bezier(.2, 0, 0, 1);
+  --fs-1: 12px; --fs-2: 13px; --fs-3: 14px; --fs-4: 16px; --fs-5: 18px;
+  --h-1: 28px; --h-2: 36px; --h-3: 44px;
+  --r-1: 4px; --r-2: 8px;
   color-scheme: dark;
 }
 
@@ -22,7 +25,7 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: Roboto, "Noto Sans JP", "Yu Gothic UI", "Hiragino Sans", Meiryo, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font-size: var(--fs-3); font-family: Roboto, "Noto Sans JP", "Yu Gothic UI", "Hiragino Sans", Meiryo, system-ui, sans-serif; }
 .mono { font-family: "Roboto Mono", "Cascadia Mono", Consolas, "BIZ UDGothic", monospace; }
 button { font: inherit; color: inherit; cursor: pointer; }
 input, textarea { font: inherit; color: var(--text); }
@@ -31,13 +34,13 @@ svg { display: block; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 input:focus, textarea:focus { outline: none; border-color: var(--accent) !important; }
 
-.ib { width: 34px; height: 34px; border: none; background: none; color: var(--text2); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ib { width: var(--h-2); height: var(--h-2); border: none; background: none; color: var(--text2); border-radius: var(--r-1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .ib:hover { background: var(--ghost-hover); color: var(--text); }
 
-.seg { display: flex; width: fit-content; background: var(--field); border: 1px solid var(--field-line); border-radius: 4px; padding: 2px; }
-.seg button { height: 28px; padding: 0 14px; border: none; border-radius: 3px; background: none; color: var(--text2); font-size: 13px; }
+.seg { display: flex; flex-shrink: 0; width: fit-content; height: var(--h-2); background: var(--field); border: 1px solid var(--field-line); border-radius: var(--r-1); padding: 2px; }
+.seg button { height: 100%; padding: 0 12px; border: none; border-radius: var(--r-1); background: none; color: var(--text2); font-size: var(--fs-2); }
 .seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--text); }
 
-.stepper { display: flex; align-items: center; border: 1px solid var(--field-line); border-radius: 4px; background: var(--field); }
-.stepper button { border: none; background: none; color: var(--text); border-radius: 3px; display: flex; align-items: center; justify-content: center; }
+.stepper { display: flex; align-items: center; height: var(--h-2); border: 1px solid var(--field-line); border-radius: var(--r-1); background: var(--field); }
+.stepper button { height: 100%; aspect-ratio: 1; border: none; background: none; color: var(--text); border-radius: var(--r-1); display: flex; align-items: center; justify-content: center; }
 .stepper button:hover { background: var(--ghost-hover); }

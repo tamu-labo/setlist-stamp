@@ -1,4 +1,11 @@
-chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});
+const applyOpenIn = (v) => {
+  const side = v?.openIn === 'side';
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: side }).catch(() => {});
+};
+chrome.storage.sync.get({ settings: {} }, (v) => applyOpenIn(v.settings));
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && changes.settings) applyOpenIn(changes.settings.newValue);
+});
 
 chrome.action.onClicked.addListener((tab) => {
   if (!tab.id || !tab.url || !/^https:\/\/www\.youtube\.com\//.test(tab.url)) return;
@@ -61,6 +68,7 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   const tabId = sender.tab?.id;
   if (msg.type === 'openOptions') chrome.runtime.openOptionsPage();
+  if (msg.type === 'openSide' && sender.tab) chrome.sidePanel.open({ windowId: sender.tab.windowId }).catch(() => {});
   if (msg.type === 'popout' && tabId != null) popout(tabId);
   if (msg.type === 'popin' && tabId != null) popin(tabId);
   if (msg.type === 'isPopped' && tabId != null) {

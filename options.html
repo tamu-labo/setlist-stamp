@@ -29,18 +29,40 @@
     <section class="sec">
       <h2>入力欄<span class="h-desc">使わない欄はパネルに出しません</span></h2>
       <div class="box">
-        <div class="srow"><div class="txt"><div class="item">曲名</div><p class="note">オフにすると時間だけを記録</p></div><button class="switch" role="switch" data-field="title" aria-label="曲名"></button></div>
-        <div class="srow"><div class="txt"><div class="item">アーティスト</div></div><button class="switch" role="switch" data-field="artist" aria-label="アーティスト"></button></div>
-        <div class="srow"><div class="txt"><div class="item">補足（その他の情報）</div><p class="note">Piano Ver. や一緒に歌った人など</p></div><button class="switch" role="switch" data-field="note" aria-label="補足"></button></div>
-        <div class="srow"><div class="txt"><div class="item">曲以外の行</div><p class="note">オープニングや告知などの区切り</p></div><button class="switch" role="switch" data-field="other" aria-label="曲以外の行"></button></div>
+        <div class="srow"><div class="txt"><div class="item">曲</div><p class="note">番号を付けて記録する行</p></div><button class="switch" role="switch" data-field="song" aria-label="曲"></button></div>
+        <div class="srow child"><div class="txt"><div class="item">曲名</div><p class="note">全部オフにすると時間と番号だけを記録</p></div><button class="switch" role="switch" data-field="title" aria-label="曲名"></button></div>
+        <div class="srow child"><div class="txt"><div class="item">アーティスト</div></div><button class="switch" role="switch" data-field="artist" aria-label="アーティスト"></button></div>
+        <div class="srow child"><div class="txt"><div class="item">補足</div><p class="note">Piano Ver. や一緒に歌った人など</p></div><button class="switch" role="switch" data-field="note" aria-label="補足"></button></div>
+        <div class="srow"><div class="txt"><div class="item">その他</div><p class="note">オープニングや雑談など、曲以外の行</p></div><button class="switch" role="switch" data-field="other" aria-label="その他"></button></div>
       </div>
+      <p class="note warn" id="fieldsMsg" role="status" hidden>曲とその他は、両方ともオフにはできません。もう一方をオンにしてから切り替えてください</p>
       <p class="note">オフにした欄は書き出しにも出ません。入力済みの内容は残るので、オンに戻せば元どおりです</p>
     </section>
 
     <section class="sec">
       <h2>起動</h2>
       <div class="box">
-        <div class="srow"><div class="txt"><div class="item">再生バーに起動ボタンを出す</div><p class="note">設定（歯車）の左に出ます。オフにしてもツールバーのアイコンから開けます</p></div><button class="switch" role="switch" id="playerBtn" aria-label="再生バーに起動ボタンを出す"></button></div>
+        <div class="srow"><div class="txt"><div class="item">開く場所</div></div>
+          <div class="seg" role="group" aria-label="開く場所"><button id="openPage">ページ内</button><button id="openSide">サイドパネル</button></div>
+        </div>
+        <div class="srow top"><div class="txt"><div class="item">再生バーに起動ボタンを出す</div><p class="note">設定（歯車）の左に出ます。オフにしてもツールバーのアイコンから開けます</p>
+          <svg class="pb-fig" viewBox="0 0 280 76" width="280" height="76" role="img" aria-label="再生バーの右側、設定の歯車の左に起動ボタンが出る">
+            <defs><linearGradient id="pbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f4a"/><stop offset="1" stop-color="#14161a"/></linearGradient></defs>
+            <rect width="280" height="76" rx="8" fill="url(#pbg)"/>
+            <rect x="24" y="32" width="232" height="36" rx="18" fill="#0f0f0f" fill-opacity=".85"/>
+            <rect x="37" y="44" width="22" height="12" rx="6" fill="#fff"/><circle cx="53" cy="50" r="4.5" fill="#0f0f0f"/><path d="M51.8 48l3 2-3 2z" fill="#fff"/>
+            <rect x="76" y="44" width="16" height="12" rx="2.5" fill="#fff"/><path d="M79 51.5h4M85 51.5h4M79 54h10" stroke="#0f0f0f" stroke-width="1.4" stroke-linecap="round"/>
+            <g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M161.93 48.18 L163.89 48.69 L163.89 51.31 L161.93 51.82 L161.48 52.90 L162.51 54.65 L160.65 56.51 L158.90 55.48 L157.82 55.93 L157.31 57.89 L154.69 57.89 L154.18 55.93 L153.10 55.48 L151.35 56.51 L149.49 54.65 L150.52 52.90 L150.07 51.82 L148.11 51.31 L148.11 48.69 L150.07 48.18 L150.52 47.10 L149.49 45.35 L151.35 43.49 L153.10 44.52 L154.18 44.07 L154.69 42.11 L157.31 42.11 L157.82 44.07 L158.90 44.52 L160.65 43.49 L162.51 45.35 L161.48 47.10Z"/><circle cx="156" cy="50" r="2.6"/>
+              <rect x="184" y="44" width="16" height="12" rx="2.5"/><path d="M189.5 48l-2 2 2 2M194.5 48l2 2-2 2"/>
+              <path d="M222 42h6v6M228 42l-6 6M220 58h-6v-6M214 58l6-6"/>
+            </g>
+            <circle cx="120" cy="50" r="13" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <g fill="#fff"><rect x="113" y="44" width="14" height="2" rx="1"/><rect x="113" y="49" width="9" height="2" rx="1"/><rect x="113" y="54" width="14" height="2" rx="1"/></g>
+            <text x="120" y="18" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="700" font-family="system-ui, sans-serif">ここ</text>
+            <path d="M120 21v16" stroke="var(--accent)" stroke-width="1.5"/>
+          </svg>
+        </div><button class="switch" role="switch" id="playerBtn" aria-label="再生バーに起動ボタンを出す"></button></div>
       </div>
     </section>
 
@@ -58,7 +80,7 @@
         <div class="frow">
           <div class="lcell"><label for="tf">時間の書式</label><button class="reset" data-reset="timeFormat" hidden>初期値に戻す</button></div>
           <div class="fcol">
-            <div class="tf-line"><input id="tf" class="mono big tf" spellcheck="false"><span id="tfEx" class="mono tf-ex"></span></div>
+            <div class="tf-line"><input id="tf" class="mono tf" spellcheck="false"><span id="tfEx" class="mono tf-ex"></span></div>
             <div class="chips">
               <button class="chip plain mono" data-tf="[h:]m:ss">[h:]m:ss</button>
               <button class="chip plain mono" data-tf="[h:]mm:ss">[h:]mm:ss</button>
@@ -75,9 +97,9 @@
         </div>
 
         <div class="frow em">
-          <div class="lcell"><label for="line">各曲の行</label><button class="reset" data-reset="line" hidden>初期値に戻す</button></div>
+          <div class="lcell"><label for="line">曲の行</label><button class="reset" data-reset="line" hidden>初期値に戻す</button></div>
           <div class="fcol">
-            <input id="line" class="mono big" spellcheck="false">
+            <input id="line" class="mono" spellcheck="false">
             <div class="chips">
               <button class="chip" data-ins="{no}"><span class="mono">{no}</span> 番号</button>
               <button class="chip" data-ins="{time}"><span class="mono">{time}</span> 時間</button>
@@ -98,9 +120,9 @@
         </div>
 
         <div class="frow">
-          <div class="lcell"><label for="other">曲以外の行</label><button class="reset" data-reset="other" hidden>初期値に戻す</button></div>
+          <div class="lcell"><label for="other">その他の行</label><button class="reset" data-reset="other" hidden>初期値に戻す</button></div>
           <div class="fcol">
-            <input id="other" class="mono big" spellcheck="false">
+            <input id="other" class="mono" spellcheck="false">
             <p class="note">番号と曲数には数えません。<span class="mono">{title}</span> にその内容が入ります</p>
           </div>
         </div>
@@ -115,10 +137,10 @@
           <div class="fcol">
             <div class="checks">
               <label class="check"><input type="checkbox" data-blank="afterHeader">先頭の行のあと</label>
-              <label class="check"><input type="checkbox" data-blank="beforeOther">曲以外の行の前</label>
+              <label class="check"><input type="checkbox" data-blank="beforeOther">その他の行の前</label>
               <label class="check"><input type="checkbox" data-blank="beforeFooter">末尾の行の前</label>
             </div>
-            <p class="note">自動で入る空行です。パネルの各行でも「前に空行」を付けられます。リストの一番上には入りません</p>
+            <p class="note">自動で入る空行です。パネルでも、行と行の間から空行を入れられます。リストの一番上には入りません</p>
           </div>
         </div>
       </div>

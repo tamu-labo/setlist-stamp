@@ -5,7 +5,7 @@ const KEEP_OPTIONS = [5, 10, 20, 0];
 const DEFAULT_SETTINGS = {
   rewind: 2,
   keep: 10,
-  fields: { title: true, artist: true, note: true, other: true },
+  fields: { song: true, title: true, artist: true, note: true, other: true },
   timeFormat: '[h:]m:ss',
   header: '',
   line: '{no}. {time} {title}[ / {artist}][ ({note})]',
@@ -13,7 +13,8 @@ const DEFAULT_SETTINGS = {
   pad: false,
   footer: '',
   blank: { afterHeader: true, beforeOther: true, beforeFooter: false },
-  playerButton: true
+  playerButton: true,
+  openIn: 'page'
 };
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -61,20 +62,33 @@ const normalizeRow = (r) => ({
   gapBefore: !!r.gapBefore
 });
 
+const isSong = (r) => r.kind !== 'other';
+
+const songFields = (s) => {
+  const f = s.fields;
+  return { title: f.song && f.title, artist: f.song && f.artist, note: f.song && f.note };
+};
+
+const countLabel = (s, rows) => (s.fields.song ? `${rows.filter(isSong).length} 曲` : `${rows.length} 件`);
+
+const newRowKind = (s) => (s.fields.song ? 'song' : 'other');
+
+const canSwitchKind = (s, r) => (s.fields.song && s.fields.other) || !s.fields[isSong(r) ? 'song' : 'other'];
+
 const blankKind = (sorted, i, s) => {
   const r = sorted[i];
   if (r.gapBefore) return 'manual';
-  if (s.blank.beforeOther && r.kind === 'other' && i > 0) return 'auto';
+  if (s.blank.beforeOther && !isSong(r) && i > 0) return 'auto';
   return null;
 };
 
 const buildText = (s, rows, meta) => {
-  const f = s.fields;
+  const f = songFields(s);
   const sorted = rows.slice().sort((a, b) => a.t - b.t);
   const base = {
     video: meta.title || '',
     date: meta.date || '',
-    count: String(sorted.filter((r) => r.kind !== 'other').length)
+    count: String(sorted.filter(isSong).length)
   };
   const out = [];
   const last = () => out[out.length - 1];
@@ -86,7 +100,7 @@ const buildText = (s, rows, meta) => {
   sorted.forEach((r, i) => {
     if (blankKind(sorted, i, s) && out.length && last() !== '') out.push('');
     const time = formatTime(r.t, s.timeFormat);
-    if (r.kind === 'other') {
+    if (!isSong(r)) {
       out.push(fillTemplate(s.other, { ...base, time, title: r.title || '(内容)' }).trimEnd());
       return;
     }
@@ -111,8 +125,10 @@ const normalizeSettings = (v = {}) => {
   const s = { ...DEFAULT_SETTINGS, ...v };
   s.fields = { ...DEFAULT_SETTINGS.fields, ...(v.fields || {}) };
   s.blank = { ...DEFAULT_SETTINGS.blank, ...(v.blank || {}) };
+  if (!s.fields.song && !s.fields.other) s.fields.song = true;
   if (s.line === OLD_LINE) s.line = DEFAULT_SETTINGS.line;
   s.rewind = Math.min(10, Math.max(0, Number(s.rewind) || 0));
+  if (s.openIn !== 'side') s.openIn = 'page';
   if (!KEEP_OPTIONS.includes(s.keep)) s.keep = DEFAULT_SETTINGS.keep;
   if (typeof s.timeFormat !== 'string' || !/[hms]/.test(s.timeFormat)) s.timeFormat = DEFAULT_SETTINGS.timeFormat;
   return s;
