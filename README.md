@@ -107,10 +107,10 @@ YouTubeの歌枠を見ながら、セトリのタイムスタンプを記録す�
 
 ## インストール（Chrome / Edge）
 
-1. このフォルダ（`manifest.json` があるフォルダ）をPCの任意の場所に置く
+1. [Releases](https://github.com/tamu-labo/setlist-stamp/releases) から `setlist-stamp-x.x.x.zip` をダウンロードし、PCの任意の場所に展開する（このリポジトリをそのまま置いてもよい）
 2. Chromeなら `chrome://extensions`、Edgeなら `edge://extensions` を開く
 3. 「デベロッパーモード」をオンにする
-4. 「パッケージ化されていない拡張機能を読み込む」でこのフォルダを選ぶ
+4. 「パッケージ化されていない拡張機能を読み込む」で、`manifest.json` があるフォルダを選ぶ
 5. 開いているYouTubeのタブを再読み込みする
 6. 必要ならツールバーのパズルアイコンから Setlist Stamp をピン留めする（再生バーの起動ボタンと同じ働き）
 
