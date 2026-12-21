@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Setlist Stamp",
-  "version": "0.7.0",
+  "name": "Setlist Stamp - 歌枠のセトリ作成ツール",
+  "version": "0.7.1",
   "description": "YouTubeの歌枠アーカイブを見ながら、セトリのタイムスタンプを記録。コメント欄にそのまま貼れる形でコピーできます。",
   "permissions": [
     "storage",
