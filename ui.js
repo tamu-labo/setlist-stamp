@@ -21,33 +21,34 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
 
   const root = document.createElement('div');
   root.className = 'sls-root ' + (embedded ? 'embedded' : 'side');
+  const addParts = tr('addLabel').split('{time}');
   root.innerHTML = `
     <div class="pane" data-r="main" hidden>
       <div class="bar">
-        <div class="bar-l"><span class="h">Setlist Stamp</span><span class="sub" data-r="count">0 曲</span><span class="sub3" data-r="saved"></span></div>
+        <div class="bar-l"><span class="h">Setlist Stamp</span><span class="sub" data-r="count"></span><span class="sub3" data-r="saved"></span></div>
         <div class="bar-r">
-          <button class="ib" data-r="popout" aria-label="別ウィンドウで開く" title="別ウィンドウで開く">${SVG.pop}</button>
-          <button class="ib" data-r="settings" aria-label="設定" title="設定">${SVG.gear}</button>
-          <button class="ib fold" data-r="fold" aria-label="たたむ" title="たたむ" aria-expanded="true">${SVG.up}</button>
-          <button class="ib" data-r="closePanel" aria-label="パネルを閉じる" title="パネルを閉じる">${SVG.x}</button>
+          <button class="ib" data-r="popout" aria-label="${tr('popout')}" title="${tr('popout')}">${SVG.pop}</button>
+          <button class="ib" data-r="settings" aria-label="${tr('settings')}" title="${tr('settings')}">${SVG.gear}</button>
+          <button class="ib fold" data-r="fold" aria-label="${tr('fold')}" title="${tr('fold')}" aria-expanded="true">${SVG.up}</button>
+          <button class="ib" data-r="closePanel" aria-label="${tr('closePanel')}" title="${tr('closePanel')}">${SVG.x}</button>
         </div>
       </div>
       <p class="vt" data-r="vt" hidden></p>
-      <div class="popped-box" data-r="poppedBox" hidden><span>別のウィンドウで表示しています</span><button data-r="popin">ここに戻す</button></div>
+      <div class="popped-box" data-r="poppedBox" hidden><span>${tr('poppedHere')}</span><button data-r="popin">${tr('popin')}</button></div>
       <div class="body-wrap" data-r="bodyWrap"><div class="body-clip"><div class="body">
-        <div class="list" data-r="list"><p class="hint" data-r="hint">下のボタンを押すと、いまの再生位置を記録します</p></div>
+        <div class="list" data-r="list"><p class="hint" data-r="hint">${tr('hint')}</p></div>
         <div class="top">
           <button class="add" data-r="add">
-            <span class="add-l">${SVG.plusBig}<span class="mono" data-r="now">0:00</span><span>をセトリに追加</span></span>
+            <span class="add-l">${SVG.plusBig}${addParts[0] ? `<span>${addParts[0]}</span>` : ''}<span class="mono" data-r="now">0:00</span>${addParts[1] ? `<span>${addParts[1]}</span>` : ''}</span>
             <span class="add-r"><span class="add-sub" data-r="rewind"></span></span>
           </button>
           <p class="msg" data-r="addmsg" hidden></p>
         </div>
-        <div class="toast" data-r="toast" hidden><span data-r="toastText"></span><button data-r="undo">元に戻す</button></div>
+        <div class="toast" data-r="toast" hidden><span data-r="toastText"></span><button data-r="undo">${tr('undo')}</button></div>
         <section class="export">
-          <div class="exhead"><span>書き出し</span><button data-r="fmt">書式を編集</button></div>
+          <div class="exhead"><span>${tr('export')}</span><button data-r="fmt">${tr('editFormat')}</button></div>
           <pre class="mono" data-r="out"></pre>
-          <button class="copy" data-r="copy">${SVG.copy}<span data-r="copyl">コピー</span></button>
+          <button class="copy" data-r="copy">${SVG.copy}<span data-r="copyl">${tr('copy')}</span></button>
         </section>
       </div></div></div>
     </div>
@@ -92,10 +93,8 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
   const sortRows = () => rows.sort((a, b) => a.t - b.t);
 
   const applyTheme = (dark) => {
-    const t = dark ? 'dark' : 'light';
-    if (root.dataset.theme === t) return;
-    root.dataset.theme = t;
-    chrome.storage.local.set({ theme: t });
+    const t = settings.theme === 'auto' ? (dark ? 'dark' : 'light') : settings.theme;
+    if (root.dataset.theme !== t) root.dataset.theme = t;
   };
 
   const showMain = () => {
@@ -121,7 +120,7 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
       if (!chrome.runtime?.id) return;
       if (snap.length) chrome.storage.local.set({ [key]: { rows: snap, ...meta, updated: Date.now() } }).then(() => pruneSetlists(settings.keep, key));
       else chrome.storage.local.remove(key);
-      $('saved').textContent = '保存済み';
+      $('saved').textContent = tr('saved');
     };
     saveTimer = setTimeout(pendingSave, 300);
   };
@@ -132,7 +131,7 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
   };
 
   const renderRewind = () => {
-    $('rewind').textContent = settings.rewind > 0 ? `${settings.rewind}秒前` : '';
+    $('rewind').textContent = settings.rewind > 0 ? tr('rewindAgo', { n: settings.rewind }) : '';
   };
 
   const seek = (r) => adapter.seek(r.t);
@@ -142,18 +141,18 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     const f = songFields(settings);
     v.head.textContent = '';
     const tm = el('button', 'tm mono', fmtTime(r.t));
-    tm.title = 'この位置へ移動';
+    tm.title = tr('seekHere');
     tm.tabIndex = -1;
     tm.addEventListener('click', (e) => { e.stopPropagation(); seek(r); });
     v.head.append(tm);
     if (!isSong(r)) {
-      v.head.append(el('span', 'other-t', r.title || '内容未入力'));
+      v.head.append(el('span', 'other-t', r.title || tr('noContent')));
       return;
     }
     const info = el('div', 'info num');
     info.append(el('span', 'no', String(rows.filter(isSong).indexOf(r) + 1)));
     const parts = [f.title && r.title, f.artist && r.artist, f.note && r.note].filter(Boolean);
-    if (f.title && !r.title) info.append(el('span', 'warn', '曲名未入力'));
+    if (f.title && !r.title) info.append(el('span', 'warn', tr('noTitle')));
     else if (parts.length) {
       info.append(el('span', 'title', parts[0]));
       if (parts.length > 1) info.append(el('span', 'meta', parts.slice(1).join(' · ')));
@@ -161,10 +160,10 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     v.head.append(info);
   };
 
-  const input = (cls, label, value, onInput) => {
+  const input = (cls, label, ph, value, onInput) => {
     const i = el('input', cls);
-    i.placeholder = label;
-    i.setAttribute('aria-label', label.replace(/（.*$/, ''));
+    i.placeholder = tr(ph);
+    i.setAttribute('aria-label', tr(label));
     i.value = value;
     i.addEventListener('input', () => onInput(i.value));
     return i;
@@ -198,11 +197,11 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     };
     const list = [];
     if (!isSong(r)) {
-      list.push(input('main', '内容（オープニング、告知 など）', r.title, (x) => changed({ title: x })));
+      list.push(input('main', 'fContent', 'phContent', r.title, (x) => changed({ title: x })));
     } else {
-      if (f.title) list.push(input('main', '曲名', r.title, (x) => changed({ title: x })));
-      if (f.artist) list.push(input(list.length ? '' : 'main', 'アーティスト', r.artist, (x) => changed({ artist: x })));
-      if (f.note) list.push(input(list.length ? '' : 'main', '補足（Piano Ver.、with ○○ など）', r.note, (x) => changed({ note: x })));
+      if (f.title) list.push(input('main', 'fTitle', 'fTitle', r.title, (x) => changed({ title: x })));
+      if (f.artist) list.push(input(list.length ? '' : 'main', 'fArtist', 'fArtist', r.artist, (x) => changed({ artist: x })));
+      if (f.note) list.push(input(list.length ? '' : 'main', 'fNote', 'phNote', r.note, (x) => changed({ note: x })));
     }
     chain(list);
     v.fields.append(...list);
@@ -216,7 +215,7 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
       const gap = blankKind(rows, i, settings);
       v.spacer.hidden = !gap;
       v.spacer.classList.toggle('manual', gap === 'manual');
-      v.spacerText.textContent = gap === 'auto' ? '空行（自動）' : '空行';
+      v.spacerText.textContent = gap === 'auto' ? tr('blankAuto') : tr('blank');
       v.spacerX.hidden = gap !== 'manual';
       v.gapAdd.hidden = i === 0 || !!gap;
       fillHead(v);
@@ -250,8 +249,8 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
   const timeInput = (v) => {
     const i = el('input', 'val mono');
     i.value = fmtTime(v.row.t);
-    i.setAttribute('aria-label', '時間');
-    i.title = '時間を入力（例 38:20）';
+    i.setAttribute('aria-label', tr('time'));
+    i.title = tr('timeTitle');
     i.spellcheck = false;
     const commit = () => {
       const t = parseTime(i.value);
@@ -295,7 +294,7 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     }, motion());
     deleted = r;
     const name = r.title || (isSong(r) ? r.artist : '') || fmtTime(r.t);
-    $('toastText').textContent = `「${name}」を削除しました`;
+    $('toastText').textContent = tr('deletedRow', { name });
     $('toast').hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, 5000);
@@ -338,15 +337,15 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     };
     v.spacer = el('div', 'spacer');
     const spc = el('span', 'sp-c');
-    v.spacerText = el('span', null, '空行');
-    v.spacerX = iconBtn(SVG.x, '空行を消す');
+    v.spacerText = el('span', null, tr('blank'));
+    v.spacerX = iconBtn(SVG.x, tr('blankRemove'));
     v.spacerX.addEventListener('click', (e) => { e.stopPropagation(); setGap(false); });
     spc.append(v.spacerText, v.spacerX);
     v.spacer.append(spc);
     v.spacer.hidden = true;
     v.gapAdd = el('button', 'gap-add');
-    v.gapAdd.title = 'この行の上に空行を入れる';
-    v.gapAdd.append(el('span', null, '＋ 空行'));
+    v.gapAdd.title = tr('blankAddTitle');
+    v.gapAdd.append(el('span', null, tr('blankAdd')));
     v.gapAdd.addEventListener('click', (e) => { e.stopPropagation(); setGap(true); });
 
     const headWrap = el('div', 'wrap head-wrap');
@@ -370,19 +369,20 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
 
     const top = el('div', 'drawer-top');
     const stepper = el('div', 'stepper');
-    const minus = iconBtn(SVG.minus, '1秒戻す', '');
-    const plus = iconBtn(SVG.plus, '1秒進める', '');
+    const minus = iconBtn(SVG.minus, tr('minus1'), '');
+    const plus = iconBtn(SVG.plus, tr('plus1'), '');
     v.val = timeInput(v);
     minus.addEventListener('click', () => setTime(v, v.row.t - 1));
     plus.addEventListener('click', () => setTime(v, v.row.t + 1));
     stepper.append(minus, v.val, plus);
     const acts = el('div', 'acts');
     const play = el('button', 'play');
-    play.innerHTML = SVG.play + '<span>ここから再生</span>';
-    play.title = 'ここから再生';
-    play.setAttribute('aria-label', 'ここから再生');
-    const del = iconBtn(SVG.trash, '削除');
-    const close = iconBtn(SVG.close, '閉じる');
+    play.innerHTML = SVG.play;
+    play.append(el('span', null, tr('playHere')));
+    play.title = tr('playHere');
+    play.setAttribute('aria-label', tr('playHere'));
+    const del = iconBtn(SVG.trash, tr('deleteRow'));
+    const close = iconBtn(SVG.close, tr('close'));
     play.addEventListener('click', () => seek(r));
     del.addEventListener('click', () => remove(v));
     close.addEventListener('click', () => setOpen(null));
@@ -404,13 +404,14 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     };
     v.seg = el('div', 'seg');
     v.seg.setAttribute('role', 'group');
-    v.seg.setAttribute('aria-label', '行の種類');
-    v.songBtn = el('button', null, '曲');
-    v.otherBtn = el('button', null, 'その他');
+    v.seg.setAttribute('aria-label', tr('rowKind'));
+    v.songBtn = el('button', null, tr('song'));
+    v.otherBtn = el('button', null, tr('other'));
     v.songBtn.addEventListener('click', () => setKind('song'));
     v.otherBtn.addEventListener('click', () => setKind('other'));
     v.seg.append(v.songBtn, v.otherBtn);
     mid.append(v.seg);
+    slideSeg(v.seg);
     v.mid = mid;
 
     v.fields = el('div', 'fields');
@@ -489,7 +490,7 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     const data = (await chrome.storage.local.get(key))[key];
     rows = (data?.rows ?? []).map(normalizeRow);
     openRow = null;
-    $('saved').textContent = rows.length ? '保存済み' : '';
+    $('saved').textContent = rows.length ? tr('saved') : '';
     renderList();
     renderOut();
   };
@@ -498,18 +499,18 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     const s = await adapter.getState();
     if (!s || !s.videoId) {
       video = null;
-      showEmpty('YouTubeの動画ページを開いてください', '開いている場合は、ページを再読み込みしてください');
+      showEmpty(tr('emptyNoVideo'), tr('emptyNoVideoSub'));
       return;
     }
     applyTheme(s.dark);
     if (!embedded && !popout && s.popped) {
       video = null;
-      showEmpty('セトリは別のウィンドウで表示しています', '');
+      showEmpty(tr('emptyPopped'), '');
       return;
     }
     if (!embedded && !popout && s.embedded) {
       video = null;
-      showEmpty('セトリはページ内に表示しています', '設定の「開く場所」でサイドパネルに切り替えられます');
+      showEmpty(tr('emptyInPage'), tr('emptyInPageSub'));
       return;
     }
     showMain();
@@ -556,7 +557,7 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     const s = await adapter.getState();
     if (!s || !s.videoId || !video || s.videoId !== video.videoId) return;
     if (s.ad) {
-      flash('広告の再生中は追加できません');
+      flash(tr('adBlocked'));
       return;
     }
     insertRow(normalizeRow({ t: Math.floor(s.time) - settings.rewind, kind: newRowKind(settings) }), true);
@@ -565,11 +566,11 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
   $('copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText($('out').textContent);
-      $('copyl').textContent = 'コピーしました';
+      $('copyl').textContent = tr('copied');
     } catch {
-      $('copyl').textContent = 'コピーに失敗しました';
+      $('copyl').textContent = tr('copyFailed');
     }
-    setTimeout(() => { $('copyl').textContent = 'コピー'; }, 1200);
+    setTimeout(() => { $('copyl').textContent = tr('copy'); }, 1200);
   });
 
   $('settings').addEventListener('click', () => adapter.openOptions());
@@ -591,8 +592,8 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
   const setCollapsed = (c) => {
     root.classList.toggle('collapsed', c);
     $('fold').setAttribute('aria-expanded', String(!c));
-    $('fold').setAttribute('aria-label', c ? '開く' : 'たたむ');
-    $('fold').title = c ? '開く' : 'たたむ';
+    $('fold').setAttribute('aria-label', tr(c ? 'unfold' : 'fold'));
+    $('fold').title = tr(c ? 'unfold' : 'fold');
     $('bodyWrap').inert = c;
   };
   $('fold').addEventListener('click', () => {
@@ -603,6 +604,7 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
 
   const applySettings = (s) => {
     settings = s;
+    root.classList.toggle('compact', s.density === 'compact');
     renderRewind();
     renderList();
     renderOut();
@@ -617,8 +619,7 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
   };
   chrome.storage.onChanged.addListener(onStorage);
 
-  chrome.storage.local.get(['theme', 'collapsed'], (v) => {
-    if (v.theme) root.dataset.theme = v.theme;
+  chrome.storage.local.get(['collapsed'], (v) => {
     if (embedded && v.collapsed) setCollapsed(true);
   });
   loadSettings().then(applySettings);

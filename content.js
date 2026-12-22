@@ -146,8 +146,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const createButton = (ref) => {
   const b = document.createElement('button');
   b.className = 'ytp-button sls-ytp-btn';
-  b.setAttribute('aria-label', 'セトリ（Setlist Stamp）');
-  b.title = 'セトリ（Setlist Stamp）';
+  b.setAttribute('aria-label', tr('playerBtn'));
+  b.title = tr('playerBtn');
   const svg = document.createElementNS(SVG_NS, 'svg');
   const vb = ref?.getAttribute('viewBox') || '0 0 36 36';
   const size = Number(vb.trim().split(/\s+/)[2]) || 36;
@@ -202,9 +202,22 @@ const ensureButton = () => {
   btn.querySelector('[data-mid]')?.setAttribute('fill', host?.isConnected ? '#3ea6ff' : '#fff');
 };
 
+let lang = null;
+
 const applySettings = (s) => {
   showBtn = s.playerButton;
   openIn = s.openIn;
+  setLang(s.lang);
+  if (lang !== null && lang !== s.lang) {
+    try { panelApi?.destroy(); } catch {}
+    host?.remove();
+    btn?.remove();
+    host = null;
+    panelApi = null;
+    btn = null;
+    ensureMount();
+  }
+  lang = s.lang;
   ensureButton();
 };
 

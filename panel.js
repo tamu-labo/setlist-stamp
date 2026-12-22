@@ -13,25 +13,34 @@ const send = (msg) => new Promise((resolve) => {
   });
 });
 
-const panel = createSetlistPanel(document.body, {
-  getState: () => send({ type: 'state' }),
-  seek: (t) => send({ type: 'seek', t }),
-  openOptions: () => chrome.runtime.openOptionsPage()
-}, { embedded: false, popout: !!fixedTab });
+const start = (settings) => {
+  setLang(settings.lang);
+  document.documentElement.lang = LANG.replace('_', '-');
+  const panel = createSetlistPanel(document.body, {
+    getState: () => send({ type: 'state' }),
+    seek: (t) => send({ type: 'seek', t }),
+    openOptions: () => chrome.runtime.openOptionsPage()
+  }, { embedded: false, popout: !!fixedTab });
 
-if (fixedTab) {
-  chrome.tabs.onUpdated.addListener((id, info) => {
-    if (id === tabId && info.url) panel.refresh();
+  if (fixedTab) {
+    chrome.tabs.onUpdated.addListener((id, info) => {
+      if (id === tabId && info.url) panel.refresh();
+    });
+  } else {
+    const refreshTab = async () => {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      tabId = tab?.id ?? null;
+      panel.refresh();
+    };
+    chrome.tabs.onActivated.addListener(refreshTab);
+    chrome.tabs.onUpdated.addListener((id, info) => {
+      if (id === tabId && info.url) panel.refresh();
+    });
+    refreshTab();
+  }
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'sync' && changes.settings && normalizeSettings(changes.settings.newValue).lang !== settings.lang) location.reload();
   });
-} else {
-  const refreshTab = async () => {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    tabId = tab?.id ?? null;
-    panel.refresh();
-  };
-  chrome.tabs.onActivated.addListener(refreshTab);
-  chrome.tabs.onUpdated.addListener((id, info) => {
-    if (id === tabId && info.url) panel.refresh();
-  });
-  refreshTab();
-}
+};
+
+loadSettings().then(start);

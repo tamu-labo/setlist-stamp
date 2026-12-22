@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Setlist Stamp - Timestamps for singing streams"
+  },
+  "appDesc": {
+    "message": "Log setlist timestamps while watching a singing stream archive on YouTube, then copy them in a comment-ready format."
+  }
+}

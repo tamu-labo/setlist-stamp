@@ -14,7 +14,10 @@ const DEFAULT_SETTINGS = {
   footer: '',
   blank: { afterHeader: true, beforeOther: true, beforeFooter: false },
   playerButton: true,
-  openIn: 'page'
+  openIn: 'page',
+  lang: 'auto',
+  theme: 'auto',
+  density: 'normal'
 };
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -69,7 +72,7 @@ const songFields = (s) => {
   return { title: f.song && f.title, artist: f.song && f.artist, note: f.song && f.note };
 };
 
-const countLabel = (s, rows) => (s.fields.song ? `${rows.filter(isSong).length} 曲` : `${rows.length} 件`);
+const countLabel = (s, rows) => (s.fields.song ? tr('count_songs', { n: rows.filter(isSong).length }) : tr('count_items', { n: rows.length }));
 
 const newRowKind = (s) => (s.fields.song ? 'song' : 'other');
 
@@ -101,7 +104,7 @@ const buildText = (s, rows, meta) => {
     if (blankKind(sorted, i, s) && out.length && last() !== '') out.push('');
     const time = formatTime(r.t, s.timeFormat);
     if (!isSong(r)) {
-      out.push(fillTemplate(s.other, { ...base, time, title: r.title || '(内容)' }).trimEnd());
+      out.push(fillTemplate(s.other, { ...base, time, title: r.title || tr('outContent') }).trimEnd());
       return;
     }
     n += 1;
@@ -109,7 +112,7 @@ const buildText = (s, rows, meta) => {
       ...base,
       no: s.pad ? pad2(n) : String(n),
       time,
-      title: f.title ? (r.title || '(曲名)') : '',
+      title: f.title ? (r.title || tr('outTitle')) : '',
       artist: f.artist ? r.artist : '',
       note: f.note ? r.note : ''
     }).trimEnd());
@@ -129,6 +132,9 @@ const normalizeSettings = (v = {}) => {
   if (s.line === OLD_LINE) s.line = DEFAULT_SETTINGS.line;
   s.rewind = Math.min(10, Math.max(0, Number(s.rewind) || 0));
   if (s.openIn !== 'side') s.openIn = 'page';
+  if (s.lang !== 'auto' && !I18N[s.lang]) s.lang = 'auto';
+  if (s.theme !== 'dark' && s.theme !== 'light') s.theme = 'auto';
+  if (s.density !== 'compact') s.density = 'normal';
   if (!KEEP_OPTIONS.includes(s.keep)) s.keep = DEFAULT_SETTINGS.keep;
   if (typeof s.timeFormat !== 'string' || !/[hms]/.test(s.timeFormat)) s.timeFormat = DEFAULT_SETTINGS.timeFormat;
   return s;
@@ -148,4 +154,34 @@ const pruneSetlists = async (keep, protectKey) => {
   if (protectKey) kept.add(protectKey);
   const drop = items.map(([k]) => k).filter((k) => !kept.has(k));
   if (drop.length) await chrome.storage.local.remove(drop);
+};
+
+const slideSeg = (seg) => {
+  if (seg.dataset.slide) return;
+  seg.dataset.slide = '1';
+  const ind = document.createElement('span');
+  ind.className = 'seg-ind';
+  seg.prepend(ind);
+  let shown = false;
+  const place = () => {
+    const b = seg.querySelector('button[aria-pressed="true"]');
+    const br = b?.getBoundingClientRect();
+    if (!br?.width) {
+      ind.style.opacity = '0';
+      shown = false;
+      return;
+    }
+    if (!shown) seg.classList.remove('seg-anim');
+    ind.style.opacity = '1';
+    ind.style.width = `${br.width}px`;
+    ind.style.transform = `translateX(${br.left - seg.getBoundingClientRect().left - seg.clientLeft}px)`;
+    if (!shown) {
+      shown = true;
+      ind.getBoundingClientRect();
+      requestAnimationFrame(() => seg.classList.add('seg-anim'));
+    }
+  };
+  new MutationObserver(place).observe(seg, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  new ResizeObserver(place).observe(seg);
+  place();
 };

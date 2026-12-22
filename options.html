@@ -2,51 +2,57 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>Setlist Stamp 設定</title>
+<link rel="icon" href="icons/icon32.png">
+<title data-i18n="optTitle">Setlist Stamp 設定</title>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="options.css">
 </head>
 <body>
-<header class="bar"><div class="bar-in">Setlist Stamp<span class="sep">/</span><span class="crumb">設定</span></div></header>
+<header class="bar"><div class="bar-in"><img class="logo" src="icons/icon48.png" width="24" height="24" alt="">Setlist Stamp<span class="sep">/</span><span class="crumb" data-i18n="crumb">設定</span><div class="hctl"><span class="hpair"><label class="hl" for="lang" data-i18n="lang">表示言語</label><select id="lang" class="sel"></select></span></div></div></header>
 
 <div class="wrap">
   <div class="col col-left">
 
     <section class="sec">
-      <h2>記録</h2>
+      <h2 data-i18n="secRecord">時間の記録</h2>
       <div class="box">
         <div class="srow">
-          <div class="txt"><div class="item">追加時に戻す秒数</div><p class="note">押すまでの遅れを見越して少し前を記録</p></div>
+          <div class="txt"><div class="item" data-i18n="rewindItem">追加ボタンを押した何秒前を記録するか</div><p class="note" data-i18n="rewindNote">押すまでの遅れを考慮し、ここで指定した秒数だけ前の時間を記録します</p></div>
           <div class="stepper big">
-            <button id="rwMinus" aria-label="1秒減らす"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-            <span class="val"><span id="rw" class="mono">2</span> 秒</span>
-            <button id="rwPlus" aria-label="1秒増やす"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button id="rwMinus" aria-label="1秒減らす" data-i18n-aria="rwMinus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <span class="val"><span id="rw" class="mono">2</span> <span data-i18n="secUnit">秒</span></span>
+            <button id="rwPlus" aria-label="1秒増やす" data-i18n-aria="rwPlus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
         </div>
       </div>
     </section>
 
     <section class="sec">
-      <h2>入力欄<span class="h-desc">使わない欄はパネルに出しません</span></h2>
+      <h2><span data-i18n="secFields">記録する項目</span><span class="h-desc" data-i18n="secFieldsDesc">使わない項目はパネルにも書き出しにも出しません</span></h2>
       <div class="box">
-        <div class="srow"><div class="txt"><div class="item">曲</div><p class="note">番号を付けて記録する行</p></div><button class="switch" role="switch" data-field="song" aria-label="曲"></button></div>
-        <div class="srow child"><div class="txt"><div class="item">曲名</div><p class="note">全部オフにすると時間と番号だけを記録</p></div><button class="switch" role="switch" data-field="title" aria-label="曲名"></button></div>
-        <div class="srow child"><div class="txt"><div class="item">アーティスト</div></div><button class="switch" role="switch" data-field="artist" aria-label="アーティスト"></button></div>
-        <div class="srow child"><div class="txt"><div class="item">補足</div><p class="note">Piano Ver. や一緒に歌った人など</p></div><button class="switch" role="switch" data-field="note" aria-label="補足"></button></div>
-        <div class="srow"><div class="txt"><div class="item">その他</div><p class="note">オープニングや雑談など、曲以外の行</p></div><button class="switch" role="switch" data-field="other" aria-label="その他"></button></div>
+        <div class="srow"><div class="txt"><div class="item" data-i18n="song">曲</div><p class="note" data-i18n="songNote">曲番号を付けて記録する行</p></div><button class="switch" role="switch" data-field="song" aria-label="曲" data-i18n-aria="song"></button></div>
+        <div class="srow child"><div class="txt"><div class="item" data-i18n="fTitle">曲名</div><p class="note" data-i18n="titleNote">全部オフにすると、時間と曲番号だけを記録します</p></div><button class="switch" role="switch" data-field="title" aria-label="曲名" data-i18n-aria="fTitle"></button></div>
+        <div class="srow child"><div class="txt"><div class="item" data-i18n="fArtist">アーティスト</div></div><button class="switch" role="switch" data-field="artist" aria-label="アーティスト" data-i18n-aria="fArtist"></button></div>
+        <div class="srow child"><div class="txt"><div class="item" data-i18n="fNote">補足</div><p class="note" data-i18n="noteNote">Piano Ver. や一緒に歌った人など</p></div><button class="switch" role="switch" data-field="note" aria-label="補足" data-i18n-aria="fNote"></button></div>
+        <div class="srow"><div class="txt"><div class="item" data-i18n="other">その他</div><p class="note" data-i18n="otherNote">オープニングや雑談など、曲以外の行</p></div><button class="switch" role="switch" data-field="other" aria-label="その他" data-i18n-aria="other"></button></div>
       </div>
-      <p class="note warn" id="fieldsMsg" role="status" hidden>曲とその他は、両方ともオフにはできません。もう一方をオンにしてから切り替えてください</p>
-      <p class="note">オフにした欄は書き出しにも出ません。入力済みの内容は残るので、オンに戻せば元どおりです</p>
+      <p class="note warn" id="fieldsMsg" role="status" data-i18n="fieldsMsg" hidden>曲とその他は、両方ともオフにはできません。
+もう一方をオンにしてから切り替えてください</p>
+      <p class="note" data-i18n="fieldsKeep">オフにしても非表示になるだけで、入力済みの内容は消えません</p>
     </section>
 
     <section class="sec">
-      <h2>起動</h2>
+      <h2 data-i18n="secLaunch">パネル</h2>
       <div class="box">
-        <div class="srow"><div class="txt"><div class="item">開く場所</div></div>
-          <div class="seg" role="group" aria-label="開く場所"><button id="openPage">ページ内</button><button id="openSide">サイドパネル</button></div>
+        <div class="srow"><div class="txt"><div class="item" data-i18n="openIn">開く場所</div></div>
+          <div class="seg" role="group" aria-label="開く場所" data-i18n-aria="openIn"><button id="openPage" data-i18n="openPage">ページ内</button><button id="openSide" data-i18n="openSide">サイドパネル</button></div>
         </div>
-        <div class="srow top"><div class="txt"><div class="item">再生バーに起動ボタンを出す</div><p class="note">設定（歯車）の左に出ます。オフにしてもツールバーのアイコンから開けます</p>
-          <svg class="pb-fig" viewBox="0 0 280 76" width="280" height="76" role="img" aria-label="再生バーの右側、設定の歯車の左に起動ボタンが出る">
+        <div class="srow"><div class="txt"><div class="item" data-i18n="density">行の表示</div></div>
+          <div class="seg" role="group" aria-label="行の表示" data-i18n-aria="density"><button id="densNormal" data-i18n="densityNormal">標準</button><button id="densCompact" data-i18n="densityCompact">コンパクト</button></div>
+        </div>
+        <div class="srow top"><div class="txt"><div class="item" data-i18n="playerBtnItem">再生バーに起動ボタンを出す</div><p class="note" data-i18n="playerBtnNote">設定（歯車）の左に出ます。
+オフにしてもツールバーのアイコンから開けます</p>
+          <svg class="pb-fig" viewBox="0 0 280 76" width="280" height="76" role="img" aria-label="再生バーの右側、設定の歯車の左に起動ボタンが出る" data-i18n-aria="playerFigAria">
             <defs><linearGradient id="pbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f4a"/><stop offset="1" stop-color="#14161a"/></linearGradient></defs>
             <rect width="280" height="76" rx="8" fill="url(#pbg)"/>
             <rect x="24" y="32" width="232" height="36" rx="18" fill="#0f0f0f" fill-opacity=".85"/>
@@ -59,10 +65,10 @@
             </g>
             <circle cx="120" cy="50" r="13" fill="none" stroke="var(--accent)" stroke-width="2"/>
             <g fill="#fff"><rect x="113" y="44" width="14" height="2" rx="1"/><rect x="113" y="49" width="9" height="2" rx="1"/><rect x="113" y="54" width="14" height="2" rx="1"/></g>
-            <text x="120" y="18" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="700" font-family="system-ui, sans-serif">ここ</text>
+            <text x="120" y="18" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="700" font-family="system-ui, sans-serif" data-i18n="here">ここ</text>
             <path d="M120 21v16" stroke="var(--accent)" stroke-width="1.5"/>
           </svg>
-        </div><button class="switch" role="switch" id="playerBtn" aria-label="再生バーに起動ボタンを出す"></button></div>
+        </div><button class="switch" role="switch" id="playerBtn" aria-label="再生バーに起動ボタンを出す" data-i18n-aria="playerBtnItem"></button></div>
       </div>
     </section>
 
@@ -72,13 +78,12 @@
   <div class="col col-fmt">
     <section class="sec">
       <div class="sec-head">
-        <h2>書き出しの書式<span class="h-desc">変更した項目には「初期値に戻す」が出ます</span></h2>
-        <button id="reset" class="ghost">すべて初期値に戻す</button>
+        <h2><span data-i18n="secFormat">書き出しの書式</span><span class="h-desc" data-i18n="secFormatDesc">変更した項目には「初期値に戻す」が出ます</span></h2>
       </div>
 
       <div class="box rows">
         <div class="frow">
-          <div class="lcell"><label for="tf">時間の書式</label><button class="reset" data-reset="timeFormat" hidden>初期値に戻す</button></div>
+          <div class="lcell"><label for="tf" data-i18n="timeFormat">時間の書式</label><button class="reset" data-reset="timeFormat" data-i18n="reset" hidden>初期値に戻す</button></div>
           <div class="fcol">
             <div class="tf-line"><input id="tf" class="mono tf" spellcheck="false"><span id="tfEx" class="mono tf-ex"></span></div>
             <div class="chips">
@@ -87,31 +92,34 @@
               <button class="chip plain mono" data-tf="h:mm:ss">h:mm:ss</button>
               <button class="chip plain mono" data-tf="hh:mm:ss">hh:mm:ss</button>
             </div>
-            <p class="note"><span class="mono">h</span> 時・<span class="mono">m</span> 分・<span class="mono">s</span> 秒。2つ重ねると2桁、<span class="mono">[ ]</span> で囲むと0のとき省略。パネルの表示にも使います</p>
+            <p class="note" data-i18n-html="tfNote"><span class="mono">h</span> 時・<span class="mono">m</span> 分・<span class="mono">s</span> 秒。
+2つ重ねると2桁、<span class="mono">[ ]</span> で囲むと0のとき省略。
+パネルの表示にも使います</p>
           </div>
         </div>
 
         <div class="frow">
-          <div class="lcell"><label for="header">先頭の行</label><button class="reset" data-reset="header" hidden>初期値に戻す</button></div>
-          <textarea id="header" class="mono" placeholder="なし（空欄なら出力しません）"></textarea>
+          <div class="lcell"><label for="header" data-i18n="header">先頭の行</label><button class="reset" data-reset="header" data-i18n="reset" hidden>初期値に戻す</button></div>
+          <textarea id="header" class="mono" placeholder="なし（空欄なら出力しません）" data-i18n-ph="none"></textarea>
         </div>
 
-        <div class="frow em">
-          <div class="lcell"><label for="line">曲の行</label><button class="reset" data-reset="line" hidden>初期値に戻す</button></div>
+        <div class="frow">
+          <div class="lcell"><label for="line" data-i18n="lineSong">曲の行</label><button class="reset" data-reset="line" data-i18n="reset" hidden>初期値に戻す</button></div>
           <div class="fcol">
             <input id="line" class="mono" spellcheck="false">
             <div class="chips">
-              <button class="chip" data-ins="{no}"><span class="mono">{no}</span> 番号</button>
-              <button class="chip" data-ins="{time}"><span class="mono">{time}</span> 時間</button>
-              <button class="chip" data-ins="{title}"><span class="mono">{title}</span> 曲名</button>
-              <button class="chip" data-ins="{artist}"><span class="mono">{artist}</span> アーティスト</button>
-              <button class="chip" data-ins="{note}"><span class="mono">{note}</span> 補足</button>
-              <button class="chip plain" data-ins="[]"><span class="mono">[ ]</span> 空なら省略</button>
+              <button class="chip" data-ins="{no}"><span class="mono">{no}</span> <span data-i18n="chipNo">曲番号</span></button>
+              <button class="chip" data-ins="{time}"><span class="mono">{time}</span> <span data-i18n="chipTime">時間</span></button>
+              <button class="chip" data-ins="{title}"><span class="mono">{title}</span> <span data-i18n="chipTitle">曲名</span></button>
+              <button class="chip" data-ins="{artist}"><span class="mono">{artist}</span> <span data-i18n="chipArtist">アーティスト</span></button>
+              <button class="chip" data-ins="{note}"><span class="mono">{note}</span> <span data-i18n="chipNote">補足</span></button>
+              <button class="chip plain" data-ins="[]"><span class="mono">[ ]</span> <span data-i18n="chipOpt">空なら省略</span></button>
             </div>
-            <p class="note">ボタンを押すとカーソル位置に入ります。<span class="mono">[ ]</span> の中は、項目が空ならまるごと消えます</p>
+            <p class="note" data-i18n-html="lineNote">下のボタンを押すと、入力欄のカーソルの位置に項目が入ります。
+<span class="mono">[ ]</span> で囲んだ部分は、中の項目（アーティストなど）が空の行では表示しません</p>
             <div class="inline">
-              <span class="sub">番号</span>
-              <div class="seg" role="group" aria-label="番号の形式">
+              <span class="sub" data-i18n="numbering">曲番号</span>
+              <div class="seg" role="group" aria-label="曲番号の形式" data-i18n-aria="numFormat">
                 <button id="pad1" class="mono">1, 2, 3</button>
                 <button id="pad2" class="mono">01, 02, 03</button>
               </div>
@@ -120,67 +128,80 @@
         </div>
 
         <div class="frow">
-          <div class="lcell"><label for="other">その他の行</label><button class="reset" data-reset="other" hidden>初期値に戻す</button></div>
+          <div class="lcell"><label for="other" data-i18n="lineOther">その他の行</label><button class="reset" data-reset="other" data-i18n="reset" hidden>初期値に戻す</button></div>
           <div class="fcol">
             <input id="other" class="mono" spellcheck="false">
-            <p class="note">番号と曲数には数えません。<span class="mono">{title}</span> にその内容が入ります</p>
+            <p class="note" data-i18n-html="otherLineNote">その他の行は、曲番号を振らず、曲数に数えられません。
+<span class="mono">{title}</span> には、その行の「内容」が入ります</p>
           </div>
         </div>
 
         <div class="frow">
-          <div class="lcell"><label for="footer">末尾の行</label><button class="reset" data-reset="footer" hidden>初期値に戻す</button></div>
-          <textarea id="footer" class="mono" placeholder="なし（空欄なら出力しません）"></textarea>
+          <div class="lcell"><label for="footer" data-i18n="footer">末尾の行</label><button class="reset" data-reset="footer" data-i18n="reset" hidden>初期値に戻す</button></div>
+          <textarea id="footer" class="mono" placeholder="なし（空欄なら出力しません）" data-i18n-ph="none"></textarea>
         </div>
 
         <div class="frow">
-          <div class="lcell"><span class="lbl">空行</span><button class="reset" data-reset="blank" hidden>初期値に戻す</button></div>
+          <div class="lcell"><span class="lbl" data-i18n="blankLbl">空行</span><button class="reset" data-reset="blank" data-i18n="reset" hidden>初期値に戻す</button></div>
           <div class="fcol">
             <div class="checks">
-              <label class="check"><input type="checkbox" data-blank="afterHeader">先頭の行のあと</label>
-              <label class="check"><input type="checkbox" data-blank="beforeOther">その他の行の前</label>
-              <label class="check"><input type="checkbox" data-blank="beforeFooter">末尾の行の前</label>
+              <label class="check"><input type="checkbox" data-blank="afterHeader"><span data-i18n="afterHeader">先頭の行のあと</span></label>
+              <label class="check"><input type="checkbox" data-blank="beforeOther"><span data-i18n="beforeOther">その他の行の前</span></label>
+              <label class="check"><input type="checkbox" data-blank="beforeFooter"><span data-i18n="beforeFooter">末尾の行の前</span></label>
             </div>
-            <p class="note">自動で入る空行です。パネルでも、行と行の間から空行を入れられます。リストの一番上には入りません</p>
+            <p class="note" data-i18n="blankNote">自動で入る空行です。
+パネルでも、行と行の間から空行を入れられます。
+リストの一番上には入りません</p>
           </div>
         </div>
+        <div class="box-foot"><button id="reset" class="danger" data-i18n="resetAll">書式をすべて初期値に戻す</button></div>
       </div>
     </section>
   </div>
 
     <section class="sec col-data">
-    <h2>データ<span class="h-desc">このブラウザの中だけに保存</span></h2>
+    <h2><span data-i18n="secData">データ</span><span class="h-desc" data-i18n="secDataDesc">このブラウザの中だけに保存します</span></h2>
     <div class="box">
       <div class="srow">
-        <div class="txt"><div class="item">保存する件数</div><p class="note">超えたら、編集日が古いものから自動で消す</p></div>
-        <div class="seg" role="group" aria-label="保存する件数">
-          <button data-keep="5">5</button><button data-keep="10">10</button><button data-keep="20">20</button><button data-keep="0">無制限</button>
+        <div class="txt"><div class="item" data-i18n="keep">保存するセトリの数</div><p class="note" data-i18n="keepNote">保存件数を超えたら、最後に編集した日が古いものから自動で削除します</p></div>
+        <div class="seg" role="group" aria-label="保存するセトリの数" data-i18n-aria="keep">
+          <button data-keep="5">5</button><button data-keep="10">10</button><button data-keep="20">20</button><button data-keep="0" data-i18n="unlimited">無制限</button>
         </div>
       </div>
       <div class="data-head">
-        <span class="item">保存したセトリ <span id="dataCount" class="sub"></span></span>
-        <button id="clearAll" class="danger">すべて削除</button>
+        <span class="item"><span data-i18n="savedSetlists">保存したセトリ</span> <span id="dataCount" class="sub"></span></span>
+        <input id="dataSearch" class="search" type="search" placeholder="タイトル・配信日で検索" data-i18n-ph="searchPh" aria-label="タイトル・配信日で検索" data-i18n-aria="searchPh">
       </div>
+      <div id="dataCols" class="dcols" hidden><span data-i18n="colTitle">動画タイトル（編集日が新しい順）</span><span data-i18n="colDate">配信日</span><span class="r" data-i18n="colCount">記録数</span><span></span></div>
       <div id="dataList"></div>
+      <div class="data-foot"><button id="clearAll" class="danger" data-i18n="clearAll">保存したセトリをすべて削除</button></div>
     </div>
-    <p class="note">タイトルを押すと、その動画を開きます。開いている動画のセトリは自動では消しません</p>
   </section>
 
   <aside class="col col-prev">
-    <section class="sec">
-      <h2>プレビュー</h2>
+    <section class="sec prev-in">
+      <h2 data-i18n="preview">プレビュー</h2>
       <pre id="preview" class="mono"></pre>
       <div class="vars">
-        <div class="label">先頭・末尾の行で使える項目</div>
+        <div class="label" data-i18n="varsLabel">先頭・末尾の行で使える項目</div>
         <dl>
-          <dt class="mono">{video}</dt><dd>動画タイトル</dd>
-          <dt class="mono">{date}</dt><dd>配信日</dd>
-          <dt class="mono">{count}</dt><dd>曲数</dd>
+          <dt class="mono">{video}</dt><dd data-i18n="varVideo">動画タイトル</dd>
+          <dt class="mono">{date}</dt><dd data-i18n="varDate">配信日</dd>
+          <dt class="mono">{count}</dt><dd data-i18n="varCount">曲数</dd>
         </dl>
       </div>
     </section>
   </aside>
 </div>
 
+<footer class="foot">
+  <span class="foot-name">Setlist Stamp <span id="ver"></span></span>
+  <nav class="foot-links"><a href="https://chromewebstore.google.com/detail/setlist-stamp/oaopgcloffbcaeeaikibdkgcccdbifac" target="_blank" rel="noopener" data-i18n="footStore">Chromeウェブストア</a><a href="https://github.com/tamu-labo/setlist-stamp" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/tamu-labo/setlist-stamp/issues" target="_blank" rel="noopener" data-i18n="footIssues">不具合の報告・要望</a></nav>
+  <div class="seg tseg" role="group" aria-label="テーマ" data-i18n-aria="theme"><button data-theme-v="auto" aria-label="テーマ：自動（ブラウザに合わせる）" title="テーマ：自動（ブラウザに合わせる）" data-i18n-aria="themeAutoLbl" data-i18n-title="themeAutoLbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button><button data-theme-v="dark" aria-label="テーマ：ダーク" title="テーマ：ダーク" data-i18n-aria="themeDarkLbl" data-i18n-title="themeDarkLbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button data-theme-v="light" aria-label="テーマ：ライト" title="テーマ：ライト" data-i18n-aria="themeLightLbl" data-i18n-title="themeLightLbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button></div>
+  <p class="ai-note" data-i18n="langNote">English・繁體中文・한국어 の表示は AI による翻訳です</p>
+</footer>
+
+<script src="i18n.js"></script>
 <script src="common.js"></script>
 <script src="options.js"></script>
 </body>

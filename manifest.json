@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Setlist Stamp - 歌枠のセトリ作成ツール",
-  "version": "0.7.2",
-  "description": "YouTubeの歌枠アーカイブを見ながら、セトリのタイムスタンプを記録。コメント欄にそのまま貼れる形でコピーできます。",
+  "name": "__MSG_appName__",
+  "version": "0.8.0",
+  "description": "__MSG_appDesc__",
+  "default_locale": "ja",
   "permissions": [
     "storage",
     "sidePanel"
@@ -30,6 +31,7 @@
         "https://www.youtube.com/*"
       ],
       "js": [
+        "i18n.js",
         "common.js",
         "styles.js",
         "ui.js",

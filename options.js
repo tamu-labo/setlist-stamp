@@ -1,15 +1,16 @@
 const $ = (id) => document.getElementById(id);
 
-const SAMPLE_ROWS = [
-  { t: 42, kind: 'other', title: 'オープニング' },
-  { t: 185, title: '曲名A', artist: 'アーティストA' },
-  { t: 522, title: '曲名B', artist: 'アーティストB', note: 'Piano Ver.' },
-  { t: 910, title: '曲名C', note: 'with ゲストA' },
+const sampleRows = () => [
+  { t: 42, kind: 'other', title: tr('sOpening') },
+  { t: 185, title: tr('sSongA'), artist: tr('sArtistA') },
+  { t: 522, title: tr('sSongB'), artist: tr('sArtistB'), note: 'Piano Ver.' },
+  { t: 910, title: tr('sSongC'), note: tr('sGuest') },
   { t: 1297, title: '' },
-  { t: 1695, kind: 'other', title: '告知' },
-  { t: 3738, title: '曲名D', artist: 'アーティストC' }
+  { t: 1695, kind: 'other', title: tr('sAnnounce') },
+  { t: 3738, title: tr('sSongD'), artist: tr('sArtistC') }
 ].map(normalizeRow);
-const SAMPLE_META = { title: '動画タイトル', date: '2026/12/18' };
+let SAMPLE_ROWS = [];
+let SAMPLE_META = {};
 const TEXT_FIELDS = ['timeFormat', 'header', 'line', 'other', 'footer'];
 const INPUT_ID = { timeFormat: 'tf', header: 'header', line: 'line', other: 'other', footer: 'footer' };
 
@@ -17,10 +18,11 @@ let s = normalizeSettings();
 let timer = null;
 let lastField = 'line';
 
-chrome.storage.local.get('theme', (v) => {
-  document.documentElement.dataset.theme = v.theme
-    || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-});
+const prefersLight = matchMedia('(prefers-color-scheme: light)');
+const applyPageTheme = () => {
+  document.documentElement.dataset.theme = s.theme === 'auto' ? (prefersLight.matches ? 'light' : 'dark') : s.theme;
+};
+prefersLight.addEventListener('change', applyPageTheme);
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -61,6 +63,8 @@ const fill = () => {
   $('playerBtn').setAttribute('aria-checked', String(!!s.playerButton));
   $('openPage').setAttribute('aria-pressed', String(s.openIn === 'page'));
   $('openSide').setAttribute('aria-pressed', String(s.openIn === 'side'));
+  $('densNormal').setAttribute('aria-pressed', String(s.density === 'normal'));
+  $('densCompact').setAttribute('aria-pressed', String(s.density === 'compact'));
   document.querySelectorAll('[data-blank]').forEach((c) => { c.checked = !!s.blank[c.dataset.blank]; });
   document.querySelectorAll('[data-keep]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.keep) === s.keep)));
   document.querySelectorAll('[data-reset]').forEach((b) => { b.hidden = !isChanged(b.dataset.reset); });
@@ -136,6 +140,8 @@ document.querySelectorAll('[data-field]').forEach((b) => {
 
 $('openPage').addEventListener('click', () => { s.openIn = 'page'; fill(); save(true); });
 $('openSide').addEventListener('click', () => { s.openIn = 'side'; fill(); save(true); });
+$('densNormal').addEventListener('click', () => { s.density = 'normal'; fill(); save(true); });
+$('densCompact').addEventListener('click', () => { s.density = 'compact'; fill(); save(true); });
 
 $('playerBtn').addEventListener('click', () => {
   s.playerButton = !s.playerButton;
@@ -169,7 +175,7 @@ document.querySelectorAll('[data-ins]').forEach((b) => {
 });
 
 $('reset').addEventListener('click', () => {
-  if (!confirm('書き出しの書式をすべて初期値に戻しますか？')) return;
+  if (!confirm(tr('confirmReset'))) return;
   ['timeFormat', 'header', 'line', 'other', 'footer', 'blank'].forEach(resetKey);
   fill();
   save(true);
@@ -192,21 +198,44 @@ document.querySelectorAll('[data-keep]').forEach((b) => {
   });
 });
 
+const recordCount = (rows) => {
+  const songs = rows.filter(isSong).length;
+  const others = rows.length - songs;
+  const parts = [];
+  if (songs) parts.push(tr('count_songs', { n: songs }));
+  if (others) parts.push(tr('cntOther', { n: others }));
+  return parts.join(tr('cntSep'));
+};
+const norm = (v) => String(v).normalize('NFKC').toLowerCase();
+const markMore = () => {
+  const l = $('dataList');
+  l.classList.toggle('more', l.scrollTop + l.clientHeight < l.scrollHeight - 2);
+};
+let dataSeq = 0;
+
 const renderData = async () => {
+  const seq = ++dataSeq;
   const all = await chrome.storage.local.get(null);
+  if (seq !== dataSeq) return;
+  const q = norm($('dataSearch').value.trim());
   const items = Object.entries(all)
     .filter(([k, v]) => k.startsWith('v:') && v && Array.isArray(v.rows))
     .map(([k, v]) => ({ key: k, id: k.slice(2), ...v }))
     .sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const list = $('dataList');
   list.textContent = '';
-  $('dataCount').textContent = s.keep ? `${items.length} / ${s.keep}` : `${items.length} 件`;
+  const shown = q ? items.filter((it) => norm(`${it.title || ''} ${it.date || ''} ${it.id}`).includes(q)) : items;
+  $('dataCount').textContent = q
+    ? tr('matchCount', { n: shown.length, total: items.length })
+    : s.keep ? `${items.length} / ${s.keep}` : tr('count_items', { n: items.length });
   $('clearAll').disabled = items.length === 0;
-  if (!items.length) {
-    list.append(el('p', 'data-empty', '保存したセトリはありません'));
+  $('dataCols').hidden = shown.length === 0;
+  if (!shown.length) {
+    list.append(el('p', 'data-empty', tr(items.length ? 'noMatch' : 'noData')));
+    markMore();
     return;
   }
-  items.forEach((it) => {
+  shown.forEach((it) => {
     const row = el('div', 'drow');
     const a = el('a', null, it.title || it.id);
     a.href = `https://www.youtube.com/watch?v=${encodeURIComponent(it.id)}`;
@@ -215,19 +244,24 @@ const renderData = async () => {
     a.title = it.title || it.id;
     const del = el('button', 'ib');
     del.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg>';
-    del.setAttribute('aria-label', '削除');
-    del.title = '削除';
+    del.setAttribute('aria-label', tr('deleteSetlist'));
+    del.title = tr('deleteSetlist');
     del.addEventListener('click', () => {
-      if (!confirm(`「${it.title || it.id}」のセトリを削除しますか？`)) return;
+      if (!confirm(tr('confirmDel', { name: it.title || it.id }))) return;
       chrome.storage.local.remove(it.key);
     });
-    row.append(a, el('span', 'd mono', it.date || ''), el('span', 'n', countLabel(s, it.rows)), del);
+    row.append(a, el('span', 'd mono', it.date || ''), el('span', 'n', recordCount(it.rows)), del);
     list.append(row);
   });
+  markMore();
 };
 
+$('dataSearch').addEventListener('input', renderData);
+$('dataList').addEventListener('scroll', markMore, { passive: true });
+window.addEventListener('resize', markMore);
+
 $('clearAll').addEventListener('click', async () => {
-  if (!confirm('保存したセトリをすべて削除しますか？元に戻せません。設定は消えません。')) return;
+  if (!confirm(tr('confirmClear'))) return;
   const all = await chrome.storage.local.get(null);
   const keys = Object.keys(all).filter((k) => k.startsWith('v:'));
   if (keys.length) chrome.storage.local.remove(keys);
@@ -237,8 +271,38 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && Object.keys(changes).some((k) => k.startsWith('v:'))) renderData();
 });
 
+$('ver').textContent = chrome.runtime.getManifest?.().version ? `v${chrome.runtime.getManifest().version}` : '';
+
+const themeBtns = document.querySelectorAll('[data-theme-v]');
+const markTheme = () => themeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeV === s.theme)));
+themeBtns.forEach((b) => b.addEventListener('click', () => {
+  s.theme = b.dataset.themeV;
+  markTheme();
+  applyPageTheme();
+  save(true);
+}));
+
+const langSel = $('lang');
+[['auto', tr('langAuto')], ...Object.entries(LANG_NAMES)].forEach(([v, name]) => langSel.append(new Option(name, v)));
+langSel.addEventListener('change', async () => {
+  s.lang = langSel.value;
+  clearTimeout(timer);
+  await chrome.storage.sync.set({ settings: s });
+  location.reload();
+});
+
 loadSettings().then((v) => {
   s = v;
+  setLang(s.lang);
+  document.documentElement.lang = LANG.replace('_', '-');
+  applyI18n();
+  langSel.options[0].text = tr('langAuto');
+  langSel.value = s.lang;
+  markTheme();
+  applyPageTheme();
+  SAMPLE_ROWS = sampleRows();
+  SAMPLE_META = { title: tr('sVideo'), date: '2026/12/18' };
   fill();
+  document.querySelectorAll('.seg').forEach(slideSeg);
   pruneSetlists(s.keep).then(renderData);
 });

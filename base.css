@@ -14,13 +14,13 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #f7f7f8; --surface: #ececee; --sel: #efeff1; --hover: #f0f0f2;
-  --line: #e2e2e5; --line-soft: #eaeaec; --field-line: #cfd0d4; --field: #ffffff;
-  --text: #1d1d1f; --text2: #5f6064; --text3: #86878c;
+  --bg: #e9eaed; --surface: #f3f4f6; --sel: #e2e3e7; --hover: #e0e1e5;
+  --line: #d3d5da; --line-soft: #dcdde2; --field-line: #c3c5cb; --field: #f3f4f6;
+  --text: #1d1d1f; --text2: #55575c; --text3: #7b7d83;
   --accent: #065fd4; --warn: #a15c00;
   --primary: #36383c; --on-primary: #ffffff; --on-primary-sub: #a9abb0;
-  --ghost-hover: #e4e4e7; --seg-on: #e0e0e4;
-  --chip: #e8f0fe; --chip-line: #c6dafc; --chip-text: #065fd4;
+  --ghost-hover: #dadbe0; --seg-on: #d3d5da;
+  --chip: #dde7f7; --chip-line: #bdd0ee; --chip-text: #065fd4;
   color-scheme: light;
 }
 
@@ -40,6 +40,12 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent) !import
 .seg { display: flex; flex-shrink: 0; width: fit-content; height: var(--h-2); background: var(--field); border: 1px solid var(--field-line); border-radius: var(--r-1); padding: 2px; }
 .seg button { height: 100%; padding: 0 12px; border: none; border-radius: var(--r-1); background: none; color: var(--text2); font-size: var(--fs-2); }
 .seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--text); }
+.seg[data-slide] { position: relative; }
+.seg[data-slide] button { position: relative; z-index: 1; transition: color 200ms ease; }
+.seg[data-slide] button[aria-pressed="true"] { background: none; }
+.seg-ind { position: absolute; top: 2px; bottom: 2px; left: 0; border-radius: var(--r-1); background: var(--seg-on); opacity: 0; pointer-events: none; }
+.seg-anim .seg-ind { transition: transform 200ms cubic-bezier(.2, 0, 0, 1), width 200ms cubic-bezier(.2, 0, 0, 1); }
+@media (prefers-reduced-motion: reduce) { .seg-anim .seg-ind, .seg[data-slide] button { transition: none; } }
 
 .stepper { display: flex; align-items: center; height: var(--h-2); border: 1px solid var(--field-line); border-radius: var(--r-1); background: var(--field); }
 .stepper button { height: 100%; aspect-ratio: 1; border: none; background: none; color: var(--text); border-radius: var(--r-1); display: flex; align-items: center; justify-content: center; }
