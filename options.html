@@ -154,7 +154,7 @@
 リストの一番上には入りません</p>
           </div>
         </div>
-        <div class="box-foot"><button id="reset" class="danger" data-i18n="resetAll">書式をすべて初期値に戻す</button></div>
+        <div class="box-foot"><button id="reset" class="danger"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 15a8 8 0 1 0 1.4-8.6L4 9"/></svg><span data-i18n="resetAll">書式をすべて初期値に戻す</span></button></div>
       </div>
     </section>
   </div>
@@ -174,7 +174,13 @@
       </div>
       <div id="dataCols" class="dcols" hidden><span data-i18n="colTitle">動画タイトル（編集日が新しい順）</span><span data-i18n="colDate">配信日</span><span class="r" data-i18n="colCount">記録数</span><span></span></div>
       <div id="dataList"></div>
-      <div class="data-foot"><button id="clearAll" class="danger" data-i18n="clearAll">保存したセトリをすべて削除</button></div>
+      <div class="data-foot">
+        <button id="exportBtn" class="ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="exportBtn">ファイルに保存</span></button>
+        <button id="importBtn" class="ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span data-i18n="importBtn">ファイルから読み込む</span></button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+        <button id="clearAll" class="danger"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg><span data-i18n="clearAll">保存したセトリをすべて削除</span></button>
+        <p id="dataMsg" class="note" role="status" hidden></p>
+      </div>
     </div>
   </section>
 
@@ -193,6 +199,15 @@
     </section>
   </aside>
 </div>
+
+<dialog id="mdl" class="mdl" aria-labelledby="mdlTitle" aria-describedby="mdlBody">
+  <div class="mdl-in"><h3 id="mdlTitle"></h3><p id="mdlBody"></p></div>
+  <div class="mdl-acts">
+    <button id="mdlSave" class="ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="exportBtn">ファイルに保存</span></button>
+    <button id="mdlCancel" class="ghost" data-i18n="cancel">やめる</button>
+    <button id="mdlOk" class="solid-danger"></button>
+  </div>
+</dialog>
 
 <footer class="foot">
   <span class="foot-name">Setlist Stamp <span id="ver"></span></span>

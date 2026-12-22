@@ -24,6 +24,30 @@ const applyPageTheme = () => {
 };
 prefersLight.addEventListener('change', applyPageTheme);
 
+let mdlDone = null;
+const ask = ({ title, body = '', ok, save = false }) => new Promise((resolve) => {
+  $('mdlTitle').textContent = title;
+  $('mdlBody').textContent = body;
+  $('mdlBody').hidden = !body;
+  $('mdlOk').textContent = ok;
+  $('mdlSave').hidden = !save;
+  mdlDone = resolve;
+  $('mdl').showModal();
+  $('mdlCancel').focus();
+});
+const closeAsk = (v) => {
+  if (!mdlDone) return;
+  const done = mdlDone;
+  mdlDone = null;
+  if ($('mdl').open) $('mdl').close();
+  done(v);
+};
+$('mdlOk').addEventListener('click', () => closeAsk(true));
+$('mdlCancel').addEventListener('click', () => closeAsk(false));
+$('mdl').addEventListener('close', () => closeAsk(false));
+$('mdl').addEventListener('click', (e) => { if (e.target === $('mdl')) closeAsk(false); });
+$('mdlSave').addEventListener('click', () => exportAll());
+
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -174,8 +198,8 @@ document.querySelectorAll('[data-ins]').forEach((b) => {
   });
 });
 
-$('reset').addEventListener('click', () => {
-  if (!confirm(tr('confirmReset'))) return;
+$('reset').addEventListener('click', async () => {
+  if (!(await ask({ title: tr('confirmReset'), ok: tr('okReset') }))) return;
   ['timeFormat', 'header', 'line', 'other', 'footer', 'blank'].forEach(resetKey);
   fill();
   save(true);
@@ -190,8 +214,12 @@ document.querySelectorAll('[data-reset]').forEach((b) => {
 });
 
 document.querySelectorAll('[data-keep]').forEach((b) => {
-  b.addEventListener('click', () => {
-    s.keep = Number(b.dataset.keep);
+  b.addEventListener('click', async () => {
+    const keep = Number(b.dataset.keep);
+    if (keep === s.keep) return;
+    const count = Object.keys(await savedSetlists()).length;
+    if (keep && count > keep && !(await ask({ title: tr('keepTitle', { keep }), body: tr('keepBody', { n: count - keep }), ok: tr('okKeep', { keep }), save: true }))) return;
+    s.keep = keep;
     fill();
     save(true);
     pruneSetlists(s.keep).then(renderData);
@@ -229,6 +257,7 @@ const renderData = async () => {
     ? tr('matchCount', { n: shown.length, total: items.length })
     : s.keep ? `${items.length} / ${s.keep}` : tr('count_items', { n: items.length });
   $('clearAll').disabled = items.length === 0;
+  $('exportBtn').disabled = items.length === 0;
   $('dataCols').hidden = shown.length === 0;
   if (!shown.length) {
     list.append(el('p', 'data-empty', tr(items.length ? 'noMatch' : 'noData')));
@@ -246,8 +275,8 @@ const renderData = async () => {
     del.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg>';
     del.setAttribute('aria-label', tr('deleteSetlist'));
     del.title = tr('deleteSetlist');
-    del.addEventListener('click', () => {
-      if (!confirm(tr('confirmDel', { name: it.title || it.id }))) return;
+    del.addEventListener('click', async () => {
+      if (!(await ask({ title: tr('confirmDel', { name: it.title || it.id }), ok: tr('okDelete') }))) return;
       chrome.storage.local.remove(it.key);
     });
     row.append(a, el('span', 'd mono', it.date || ''), el('span', 'n', recordCount(it.rows)), del);
@@ -260,8 +289,75 @@ $('dataSearch').addEventListener('input', renderData);
 $('dataList').addEventListener('scroll', markMore, { passive: true });
 window.addEventListener('resize', markMore);
 
+const showDataMsg = (text, warn) => {
+  const m = $('dataMsg');
+  m.textContent = text;
+  m.classList.toggle('warn', !!warn);
+  m.hidden = false;
+};
+
+const savedSetlists = async () => {
+  const all = await chrome.storage.local.get(null);
+  return Object.fromEntries(Object.entries(all).filter(([k, v]) => k.startsWith('v:') && v && Array.isArray(v.rows)));
+};
+
+const exportAll = async () => {
+  const saved = await savedSetlists();
+  const setlists = Object.fromEntries(Object.entries(saved).map(([k, v]) => [k.slice(2), v]));
+  const data = { app: 'setlist-stamp', format: 1, exported: new Date().toISOString(), setlists };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const d = new Date();
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `setlist-stamp-${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('exportBtn').addEventListener('click', exportAll);
+
+$('importBtn').addEventListener('click', () => $('importFile').click());
+
+$('importFile').addEventListener('change', async () => {
+  const file = $('importFile').files[0];
+  $('importFile').value = '';
+  if (!file) return;
+  let list;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data?.app !== 'setlist-stamp' || !data.setlists || typeof data.setlists !== 'object') throw new Error();
+    list = Object.entries(data.setlists)
+      .filter(([id, v]) => /^[\w-]{6,20}$/.test(id) && v && Array.isArray(v.rows) && v.rows.length)
+      .map(([id, v]) => [id, {
+        title: String(v.title || ''),
+        date: String(v.date || ''),
+        updated: Number(v.updated) || Date.now(),
+        rows: v.rows.map(normalizeRow)
+      }]);
+  } catch {
+    showDataMsg(tr('importBad'), true);
+    return;
+  }
+  const saved = await savedSetlists();
+  const put = {};
+  let added = 0;
+  let updated = 0;
+  let same = 0;
+  list.forEach(([id, v]) => {
+    const cur = saved['v:' + id];
+    if (!cur) { put['v:' + id] = v; added++; }
+    else if (v.updated > (cur.updated || 0)) { put['v:' + id] = v; updated++; }
+    else same++;
+  });
+  const total = Object.keys(saved).length + added;
+  if (s.keep && total > s.keep && !(await ask({ title: tr('importOverTitle', { keep: s.keep }), body: tr('keepBody', { n: total - s.keep }), ok: tr('okImport'), save: true }))) return;
+  if (Object.keys(put).length) await chrome.storage.local.set(put);
+  await pruneSetlists(s.keep);
+  showDataMsg(tr('importDone', { a: added, u: updated, s: same }));
+  renderData();
+});
+
 $('clearAll').addEventListener('click', async () => {
-  if (!confirm(tr('confirmClear'))) return;
+  if (!(await ask({ title: tr('clearTitle'), body: tr('clearBody'), ok: tr('okClear'), save: true }))) return;
   const all = await chrome.storage.local.get(null);
   const keys = Object.keys(all).filter((k) => k.startsWith('v:'));
   if (keys.length) chrome.storage.local.remove(keys);
