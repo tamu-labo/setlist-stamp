@@ -430,13 +430,32 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     return v;
   };
 
+  const swap = (v, on, instant) => {
+    const from = v.el.offsetHeight;
+    const out = on ? v.headWrap : v.drawerWrap;
+    const inn = on ? v.drawerWrap : v.headWrap;
+    const top = out.offsetTop;
+    v.el.classList.toggle('open', on);
+    v.headWrap.inert = on;
+    v.drawerWrap.inert = !on;
+    if (instant || reduced.matches) return;
+    const to = v.el.offsetHeight;
+    const ms = motion();
+    const ease = 'cubic-bezier(.2, 0, 0, 1)';
+    v.el.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: ms, easing: ease });
+    inn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: ease });
+    Object.assign(out.style, { display: 'grid', position: 'absolute', top: top + 'px', left: '0', right: '0', pointerEvents: 'none' });
+    out.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * 0.6, easing: 'ease-out', fill: 'forwards' }).finished.then(() => {
+      out.getAnimations().forEach((a) => a.cancel());
+      out.removeAttribute('style');
+    });
+  };
+
   function setOpen(r, o = {}) {
     openRow = r;
     views.forEach((v) => {
       const on = v.row === r;
-      v.el.classList.toggle('open', on);
-      v.headWrap.inert = on;
-      v.drawerWrap.inert = !on;
+      if (v.el.classList.contains('open') !== on) swap(v, on, o.instant);
     });
     if (!r) return;
     const v = views.get(r);
@@ -461,7 +480,7 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     rows.forEach((r) => list.append(makeRow(r).el));
     $('hint').hidden = rows.length > 0;
     updateSpacers();
-    if (keep && views.has(keep)) setOpen(keep);
+    if (keep && views.has(keep)) setOpen(keep, { instant: true });
   };
 
   const load = async () => {
@@ -528,6 +547,10 @@ const createSetlistPanel = (container, adapter, opts = {}) => {
     clearTimeout(msgTimer);
     msgTimer = setTimeout(() => { $('addmsg').hidden = true; }, 2000);
   };
+
+  $('list').addEventListener('click', (e) => {
+    if (openRow && !e.target.closest('.row')) setOpen(null);
+  });
 
   $('add').addEventListener('click', async () => {
     const s = await adapter.getState();

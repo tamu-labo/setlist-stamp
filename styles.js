@@ -86,12 +86,10 @@ const SLS_CSS = `
 .gap-add::before { content: ""; position: absolute; left: 16px; right: 16px; top: 50%; border-top: 1px dashed var(--accent); }
 .gap-add span { position: relative; padding: 0 8px; background: var(--bg); color: var(--accent); font-size: var(--fs-1); line-height: 16px; }
 .gap-add:hover, .gap-add:focus-visible { opacity: 1; }
-.wrap { display: grid; transition: grid-template-rows 200ms var(--ease), opacity 160ms ease; }
+.wrap { display: grid; }
 .clip { overflow: hidden; min-height: 0; }
-.head-wrap { grid-template-rows: 1fr; opacity: 1; }
-.drawer-wrap { grid-template-rows: 0fr; opacity: 0; }
-.row.open .head-wrap { grid-template-rows: 0fr; opacity: 0; }
-.row.open .drawer-wrap { grid-template-rows: 1fr; opacity: 1; }
+.drawer-wrap, .row.open .head-wrap { display: none; }
+.row.open .drawer-wrap { display: grid; }
 
 .head { min-height: 56px; padding: 12px 16px; display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 12px; align-items: center; cursor: pointer; }
 .head:hover { background: var(--hover); }
