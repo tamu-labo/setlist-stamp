@@ -16,6 +16,8 @@ const INPUT_ID = { timeFormat: 'tf', header: 'header', line: 'line', other: 'oth
 
 let s = normalizeSettings();
 let timer = null;
+let loaded = false;
+let keepBusy = false;
 let lastField = 'line';
 
 const prefersLight = matchMedia('(prefers-color-scheme: light)');
@@ -95,11 +97,18 @@ const fill = () => {
   render();
 };
 
-const save = (now) => {
+const write = () => {
   clearTimeout(timer);
-  if (now) chrome.storage.sync.set({ settings: s });
-  else timer = setTimeout(() => chrome.storage.sync.set({ settings: s }), 400);
+  timer = null;
+  chrome.storage.sync.set({ settings: s }).catch(() => { timer ??= setTimeout(write, 5000); });
 };
+const save = (now) => {
+  if (!loaded) return;
+  clearTimeout(timer);
+  timer = setTimeout(write, 400);
+  if (now) write();
+};
+window.addEventListener('pagehide', () => { if (timer) write(); });
 
 const syncResets = () => {
   document.querySelectorAll('[data-reset]').forEach((b) => { b.hidden = !isChanged(b.dataset.reset); });
@@ -219,10 +228,25 @@ document.querySelectorAll('[data-keep]').forEach((b) => {
     if (keep === s.keep) return;
     const count = Object.keys(await savedSetlists()).length;
     if (keep && count > keep && !(await ask({ title: tr('keepTitle', { keep }), body: tr('keepBody', { n: count - keep }), ok: tr('okKeep', { keep }), save: true }))) return;
+    const before = s.keep;
     s.keep = keep;
     fill();
-    save(true);
-    pruneSetlists(s.keep).then(renderData);
+    clearTimeout(timer);
+    timer = null;
+    keepBusy = true;
+    try {
+      // loadSettings は大きいほうを採るので、同期側を先に書く
+      await chrome.storage.sync.set({ settings: s });
+      await chrome.storage.local.set({ keep });
+    } catch {
+      s.keep = before;
+      fill();
+      return;
+    } finally {
+      keepBusy = false;
+    }
+    await pruneSetlists(keep).catch(() => {});
+    renderData();
   });
 });
 
@@ -252,7 +276,7 @@ const renderData = async () => {
     .sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const list = $('dataList');
   list.textContent = '';
-  const shown = q ? items.filter((it) => norm(`${it.title || ''} ${it.date || ''} ${it.id}`).includes(q)) : items;
+  const shown = q ? items.filter((it) => norm(`${it.title || ''} ${it.date || ''} ${String(it.date || '').replaceAll('/', '-')} ${it.id}`).includes(q)) : items;
   $('dataCount').textContent = q
     ? tr('matchCount', { n: shown.length, total: items.length })
     : s.keep ? `${items.length} / ${s.keep}` : tr('count_items', { n: items.length });
@@ -279,7 +303,7 @@ const renderData = async () => {
       if (!(await ask({ title: tr('confirmDel', { name: it.title || it.id }), ok: tr('okDelete') }))) return;
       chrome.storage.local.remove(it.key);
     });
-    row.append(a, el('span', 'd mono', it.date || ''), el('span', 'n', recordCount(it.rows)), del);
+    row.append(a, el('span', 'd mono', it.date || ''), el('span', 'n', recordCount(it.rows.filter(Boolean))), del);
     list.append(row);
   });
   markMore();
@@ -326,33 +350,42 @@ $('importFile').addEventListener('change', async () => {
     const data = JSON.parse(await file.text());
     if (data?.app !== 'setlist-stamp' || !data.setlists || typeof data.setlists !== 'object') throw new Error();
     list = Object.entries(data.setlists)
-      .filter(([id, v]) => /^[\w-]{6,20}$/.test(id) && v && Array.isArray(v.rows) && v.rows.length)
+      .filter(([id, v]) => /^[\w-]{6,20}$/.test(id) && v && Array.isArray(v.rows) && v.rows.some(Boolean))
       .map(([id, v]) => [id, {
         title: String(v.title || ''),
         date: String(v.date || ''),
         updated: Number(v.updated) || Date.now(),
-        rows: v.rows.map(normalizeRow)
+        rows: v.rows.filter(Boolean).map(normalizeRow)
       }]);
   } catch {
     showDataMsg(tr('importBad'), true);
     return;
   }
-  const saved = await savedSetlists();
-  const put = {};
-  let added = 0;
-  let updated = 0;
-  let same = 0;
-  list.forEach(([id, v]) => {
-    const cur = saved['v:' + id];
-    if (!cur) { put['v:' + id] = v; added++; }
-    else if (v.updated > (cur.updated || 0)) { put['v:' + id] = v; updated++; }
-    else same++;
-  });
-  const total = Object.keys(saved).length + added;
-  if (s.keep && total > s.keep && !(await ask({ title: tr('importOverTitle', { keep: s.keep }), body: tr('keepBody', { n: total - s.keep }), ok: tr('okImport'), save: true }))) return;
-  if (Object.keys(put).length) await chrome.storage.local.set(put);
-  await pruneSetlists(s.keep);
-  showDataMsg(tr('importDone', { a: added, u: updated, s: same }));
+  const sort = async () => {
+    const saved = await savedSetlists();
+    const r = { put: {}, a: 0, u: 0, s: 0 };
+    list.forEach(([id, v]) => {
+      const cur = saved['v:' + id];
+      if (!cur) { r.put['v:' + id] = v; r.a++; }
+      else if (v.updated > (cur.updated || 0)) { r.put['v:' + id] = v; r.u++; }
+      else r.s++;
+    });
+    r.total = Object.keys(saved).length + r.a;
+    return r;
+  };
+  let r = await sort();
+  if (s.keep && r.total > s.keep) {
+    if (!(await ask({ title: tr('importOverTitle', { keep: s.keep }), body: tr('keepBody', { n: r.total - s.keep }), ok: tr('okImport'), save: true }))) return;
+    r = await sort();
+  }
+  try {
+    if (Object.keys(r.put).length) await chrome.storage.local.set(r.put);
+  } catch {
+    showDataMsg(tr('importBad'), true);
+    return;
+  }
+  await pruneSetlists(s.keep).catch(() => {});
+  showDataMsg(tr('importDone', r));
   renderData();
 });
 
@@ -363,11 +396,27 @@ $('clearAll').addEventListener('click', async () => {
   if (keys.length) chrome.storage.local.remove(keys);
 });
 
+const follow = async () => {
+  if (!loaded || timer || keepBusy) return;
+  const v = await loadSettings().catch(() => null);
+  if (!v || timer || keepBusy || JSON.stringify(v) === JSON.stringify(normalizeSettings(s))) return;
+  if (v.lang !== s.lang) {
+    location.reload();
+    return;
+  }
+  s = v;
+  markTheme();
+  applyPageTheme();
+  fill();
+  renderData();
+};
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && Object.keys(changes).some((k) => k.startsWith('v:'))) renderData();
+  if ((area === 'sync' && changes.settings) || (area === 'local' && changes.keep)) follow();
 });
 
-$('ver').textContent = chrome.runtime.getManifest?.().version ? `v${chrome.runtime.getManifest().version}` : '';
+$('ver').textContent = `v${chrome.runtime.getManifest().version}`;
 
 const themeBtns = document.querySelectorAll('[data-theme-v]');
 const markTheme = () => themeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeV === s.theme)));
@@ -383,12 +432,14 @@ const langSel = $('lang');
 langSel.addEventListener('change', async () => {
   s.lang = langSel.value;
   clearTimeout(timer);
+  timer = null;
   await chrome.storage.sync.set({ settings: s });
   location.reload();
 });
 
-loadSettings().then((v) => {
+whenSettings((v) => {
   s = v;
+  loaded = true;
   setLang(s.lang);
   document.documentElement.lang = LANG.replace('_', '-');
   applyI18n();
@@ -400,5 +451,5 @@ loadSettings().then((v) => {
   SAMPLE_META = { title: tr('sVideo'), date: '2026/12/18' };
   fill();
   document.querySelectorAll('.seg').forEach(slideSeg);
-  pruneSetlists(s.keep).then(renderData);
+  renderData();
 });

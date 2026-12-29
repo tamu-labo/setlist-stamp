@@ -29,7 +29,9 @@ const start = (settings) => {
   } else {
     const refreshTab = async () => {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      tabId = tab?.id ?? null;
+      const id = tab?.id ?? null;
+      if (id === tabId) return;
+      tabId = id;
       panel.refresh();
     };
     chrome.tabs.onActivated.addListener(refreshTab);
@@ -43,4 +45,4 @@ const start = (settings) => {
   });
 };
 
-loadSettings().then(start);
+whenSettings(start);

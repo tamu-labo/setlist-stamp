@@ -1,5 +1,3 @@
-const pad = (n) => String(n).padStart(2, '0');
-
 const videoId = () => {
   if (location.pathname === '/watch') return new URLSearchParams(location.search).get('v');
   if (location.pathname.startsWith('/live/')) {
@@ -16,11 +14,11 @@ const meta = (id) => {
       const j = JSON.parse(ld.textContent);
       const raw = j.publication?.[0]?.startDate || j.uploadDate || '';
       const d = new Date(raw);
-      if (raw && !isNaN(d)) date = `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+      if (raw && !isNaN(d)) date = `${d.getFullYear()}/${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}`;
     } catch {}
   }
   const h1 = document.querySelector('ytd-watch-metadata h1');
-  const title = (h1?.textContent || document.title.replace(/ - YouTube$/, '')).trim();
+  const title = (h1?.textContent || document.title.replace(/^\(\d+\+?\) /, '').replace(/ - YouTube$/, '')).trim();
   return { title, date };
 };
 
@@ -28,6 +26,7 @@ let host = null;
 let panelApi = null;
 let popped = false;
 let shownFor = null;
+let mountedFor = null;
 const hiddenFor = new Set();
 const saved = new Map();
 let mounting = false;
@@ -39,7 +38,7 @@ const state = () => {
   const id = videoId();
   const player = document.querySelector('#movie_player');
   const video = player?.querySelector('video');
-  if (!id || !video) return { videoId: null, embedded: false };
+  if (!id || !video) return { videoId: null };
   return {
     videoId: id,
     time: video.currentTime,
@@ -91,9 +90,9 @@ const hasSaved = async (id) => {
 
 const wanted = async (id) => {
   if (openIn === 'side') return false;
-  if (popped || shownFor === id) return true;
+  if (shownFor === id || (mountedFor === id && host?.isConnected)) return true;
   if (hiddenFor.has(id)) return false;
-  return hasSaved(id);
+  return popped || hasSaved(id);
 };
 
 const unmount = () => {
@@ -113,6 +112,7 @@ const ensureMount = async () => {
     if (!target) return;
     if (!host) host = createHost();
     if (host.parentElement !== target) target.prepend(host);
+    mountedFor = id;
   } finally {
     mounting = false;
   }
@@ -278,7 +278,7 @@ const tick = async () => {
   }
 };
 
-loadSettings().then((s) => {
+whenSettings((s) => {
   applySettings(s);
   document.addEventListener('yt-navigate-finish', tick);
   timer = setInterval(tick, 1000);

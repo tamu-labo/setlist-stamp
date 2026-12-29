@@ -2,7 +2,7 @@ const applyOpenIn = (v) => {
   const side = v?.openIn === 'side';
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: side }).catch(() => {});
 };
-chrome.storage.sync.get({ settings: {} }, (v) => applyOpenIn(v.settings));
+chrome.storage.sync.get({ settings: {} }).then((v) => applyOpenIn(v.settings), () => {});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync' && changes.settings) applyOpenIn(changes.settings.newValue);
 });
@@ -19,7 +19,7 @@ const notify = (tabId, value) => {
   chrome.tabs.sendMessage(tabId, { type: 'popped', value }).catch(() => {});
 };
 
-const popout = async (tabId) => {
+const openWindow = async (tabId) => {
   const pops = await getPops();
   if (pops[tabId]) {
     try {
@@ -33,9 +33,15 @@ const popout = async (tabId) => {
     width: 420,
     height: 780
   });
-  pops[tabId] = win.id;
-  await setPops(pops);
+  await setPops({ ...(await getPops()), [tabId]: win.id });
   notify(tabId, true);
+};
+
+const opening = new Set();
+const popout = async (tabId) => {
+  if (opening.has(tabId)) return;
+  opening.add(tabId);
+  try { await openWindow(tabId); } finally { opening.delete(tabId); }
 };
 
 const popin = async (tabId) => {
@@ -44,7 +50,13 @@ const popin = async (tabId) => {
     notify(tabId, false);
     return;
   }
-  try { await chrome.windows.remove(pops[tabId]); } catch {}
+  try {
+    await chrome.windows.remove(pops[tabId]);
+  } catch {
+    delete pops[tabId];
+    await setPops(pops);
+    notify(tabId, false);
+  }
 };
 
 chrome.windows.onRemoved.addListener(async (windowId) => {

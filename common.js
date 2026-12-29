@@ -52,16 +52,19 @@ const formatTime = (sec, fmt) => {
 const fillTemplate = (str, v) => str
   .replace(/\[([^\]]*)\]/g, (all, inner) => {
     const keys = [...inner.matchAll(/\{(\w+)\}/g)].map((k) => k[1]);
+    if (!keys.length) return all;
     return keys.some((k) => !v[k]) ? '' : inner;
   })
   .replace(/\{(\w+)\}/g, (all, k) => (k in v ? String(v[k]) : all));
 
+const text = (v) => (v == null ? '' : String(v));
+
 const normalizeRow = (r) => ({
   t: Math.max(0, Math.floor(Number(r.t) || 0)),
   kind: r.kind === 'other' ? 'other' : 'song',
-  title: r.title || '',
-  artist: r.artist || '',
-  note: r.note || '',
+  title: text(r.title),
+  artist: text(r.artist),
+  note: text(r.note),
   gapBefore: !!r.gapBefore
 });
 
@@ -79,9 +82,10 @@ const newRowKind = (s) => (s.fields.song ? 'song' : 'other');
 const canSwitchKind = (s, r) => (s.fields.song && s.fields.other) || !s.fields[isSong(r) ? 'song' : 'other'];
 
 const blankKind = (sorted, i, s) => {
+  if (i === 0) return null;
   const r = sorted[i];
   if (r.gapBefore) return 'manual';
-  if (s.blank.beforeOther && !isSong(r) && i > 0) return 'auto';
+  if (s.blank.beforeOther && !isSong(r)) return 'auto';
   return null;
 };
 
@@ -140,9 +144,29 @@ const normalizeSettings = (v = {}) => {
   return s;
 };
 
-const loadSettings = () => new Promise((resolve) => {
-  chrome.storage.sync.get({ settings: {} }, (v) => resolve(normalizeSettings(v.settings)));
-});
+const widerKeep = (a, b) => (a && b ? Math.max(a, b) : 0);
+
+// セトリはこのPCにしかないので、保存する数もこのPCで決めた値より小さくしない（同期された設定で勝手に消さないため）
+const loadSettings = async () => {
+  const [{ settings }, { keep }] = await Promise.all([
+    chrome.storage.sync.get({ settings: {} }),
+    chrome.storage.local.get('keep')
+  ]);
+  const s = normalizeSettings(settings);
+  if (KEEP_OPTIONS.includes(keep)) s.keep = widerKeep(keep, s.keep);
+  else if (s.keep) {
+    const count = Object.keys(await chrome.storage.local.get(null)).filter((k) => k.startsWith('v:')).length;
+    if (count > s.keep) s.keep = KEEP_OPTIONS.find((k) => !k || k >= count);
+  }
+  if (s.keep !== keep) chrome.storage.local.set({ keep: s.keep }).catch(() => {});
+  return s;
+};
+
+const whenSettings = (fn) => {
+  loadSettings().then(fn, () => {
+    if (chrome.runtime?.id) setTimeout(() => whenSettings(fn), 1000);
+  });
+};
 
 const pruneSetlists = async (keep, protectKey) => {
   if (!keep) return;

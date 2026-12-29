@@ -10,7 +10,7 @@ const SLS_CSS = `
   --ease: cubic-bezier(.2, 0, 0, 1);
   --fs-1: 12px; --fs-2: 13px; --fs-3: 14px; --fs-4: 16px;
   --h-1: 28px; --h-2: 36px; --h-3: 44px;
-  --r-1: 4px; --r-2: 8px; --r-3: 12px;
+  --r-1: 4px; --r-3: 12px;
   color-scheme: dark;
   box-sizing: border-box;
   background: var(--bg); color: var(--text);
@@ -122,10 +122,9 @@ const SLS_CSS = `
 .play:hover { background: var(--ghost-hover); }
 .seg { display: flex; height: var(--h-2); background: var(--field); border: 1px solid var(--field-line); border-radius: var(--r-1); padding: 2px; }
 .seg button { height: 100%; padding: 0 12px; border: none; border-radius: var(--r-1); background: none; color: var(--text2); font-size: var(--fs-2); }
-.seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--text); }
+.seg button[aria-pressed="true"] { color: var(--text); }
 .seg[data-slide] { position: relative; }
 .seg[data-slide] button { position: relative; z-index: 1; transition: color 200ms ease; }
-.seg[data-slide] button[aria-pressed="true"] { background: none; }
 .seg-ind { position: absolute; top: 2px; bottom: 2px; left: 0; border-radius: var(--r-1); background: var(--seg-on); opacity: 0; pointer-events: none; }
 .seg-anim .seg-ind { transition: transform 200ms cubic-bezier(.2, 0, 0, 1), width 200ms cubic-bezier(.2, 0, 0, 1); }
 @media (prefers-reduced-motion: reduce) { .seg-anim .seg-ind, .seg[data-slide] button { transition: none; } }
@@ -134,7 +133,9 @@ const SLS_CSS = `
 .fields input { width: 100%; height: var(--h-2); background: var(--field); border: 1px solid var(--field-line); border-radius: var(--r-1); font-size: var(--fs-3); padding: 0 12px; }
 
 .toast { margin: 12px; min-height: var(--h-3); padding: 0 4px 0 16px; border-radius: var(--r-1); background: var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.toast span { font-size: var(--fs-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toast > span { display: flex; min-width: 0; font-size: var(--fs-3); }
+.toast > span span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toast .tail { flex-shrink: 0; }
 .toast button { height: var(--h-2); padding: 0 12px; border: none; border-radius: var(--r-1); background: none; color: var(--accent) !important; font-size: var(--fs-3); font-weight: 500; flex-shrink: 0; }
 .toast button:hover { background: var(--ghost-hover); }
 
@@ -151,7 +152,7 @@ pre { margin: 0; min-height: var(--h-3); max-height: 152px; overflow: auto; font
 .popped-box button { height: var(--h-2); padding: 0 12px; border: 1px solid var(--field-line); border-radius: var(--r-1); background: none; font-size: var(--fs-3); flex-shrink: 0; }
 .popped-box button:hover { background: var(--ghost-hover); }
 .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; }
-.empty p { margin: 0; }
+.empty p { margin: 0; text-wrap: balance; }
 
 .compact .head { min-height: 36px; padding: 6px 16px; }
 .compact .info { display: flex; align-items: baseline; }
@@ -166,7 +167,15 @@ pre { margin: 0; min-height: var(--h-3); max-height: 152px; overflow: auto; font
   .play span { display: none; }
 }
 
+/* 押している間だけ少し縮める。::after は、縮んだぶん端が外れてクリックが抜けるのを防ぐ */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.ib, .add, .play, .copy, .stepper button, .toast button, .popped-box button) { transition: transform 100ms var(--ease); }
+  :is(.ib, .add, .play, .copy, .stepper button, .toast button, .popped-box button):active:not(:disabled) { transform: scale(.97); }
+  :is(.ib, .stepper button):active:not(:disabled) { transform: scale(.9); }
+  :is(.ib, .add, .play, .copy, .stepper button, .toast button, .popped-box button):active:not(:disabled)::after { content: ""; position: absolute; inset: -6%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .row, .wrap, .body-wrap, .fold svg { transition: none; }
+  .row, .body-wrap, .fold svg { transition: none; }
 }
 `;

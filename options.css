@@ -55,7 +55,6 @@ h2 { margin: 0; font-size: var(--fs-4); font-weight: 700; display: flex; align-i
 .switch[aria-checked="true"]::after { background: var(--on-primary); transform: translateX(16px); }
 
 .frow { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; padding: 16px; border-bottom: 1px solid var(--line); }
-.frow:last-child { border-bottom: none; }
 .lcell { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 12px; }
 .lcell label, .lcell .lbl { font-size: var(--fs-3); font-weight: 500; }
 .reset { white-space: nowrap; height: var(--h-1); padding: 0 8px; margin-left: -8px; border: none; border-radius: var(--r-1); background: none; color: var(--accent); font-size: var(--fs-1); }
@@ -98,7 +97,6 @@ h2 { margin: 0; font-size: var(--fs-4); font-weight: 700; display: flex; align-i
 .dcols { padding-top: 6px; padding-bottom: 6px; font-size: var(--fs-1); color: var(--text3); }
 .dcols span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dcols .r { text-align: right; }
-.dcols[hidden] { display: none; }
 @media (max-width: 600px) {
   .dcols, .drow { grid-template-columns: 96px minmax(0, 1fr) var(--h-2); row-gap: 2px; }
   .dcols > :nth-child(1), .drow > :nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
@@ -132,11 +130,18 @@ pre { margin: 0; background: var(--surface); border-radius: var(--r-2); padding:
 .mdl { width: min(440px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--bg); color: var(--text); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
 .mdl::backdrop { background: rgba(0, 0, 0, .55); }
 .mdl-in { padding: 20px 20px 4px; }
-.mdl h3 { margin: 0 0 8px; font-size: var(--fs-4); font-weight: 700; line-height: 1.5; }
+.mdl h3 { margin: 0 0 8px; font-size: var(--fs-4); font-weight: 700; line-height: 1.5; text-wrap: balance; }
 .mdl p { margin: 0; font-size: var(--fs-2); line-height: 1.7; color: var(--text2); white-space: pre-line; }
 .mdl-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 16px; }
 .mdl-acts button { display: inline-flex; align-items: center; gap: 6px; }
 #mdlSave { margin-right: auto; }
 .solid-danger { height: var(--h-2); padding: 0 14px; border: none; border-radius: var(--r-1); background: #d93025; color: #fff; font-size: var(--fs-2); font-weight: 500; }
 .solid-danger:hover { background: #b3261e; }
-.mdl-acts button[hidden] { display: none; }
+
+/* 押している間だけ少し縮める。::after は、縮んだぶん端が外れてクリックが抜けるのを防ぐ */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.ib, .ghost, .danger, .solid-danger, .chip, .reset, .stepper button) { transition: transform 100ms var(--ease); }
+  :is(.ib, .ghost, .danger, .solid-danger, .chip, .reset, .stepper button):active:not(:disabled) { transform: scale(.97); }
+  :is(.ib, .stepper button):active:not(:disabled) { transform: scale(.9); }
+  :is(.ib, .ghost, .danger, .solid-danger, .chip, .reset, .stepper button):active:not(:disabled)::after { content: ""; position: absolute; inset: -6%; }
+}
